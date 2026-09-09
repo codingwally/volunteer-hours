@@ -5,6 +5,9 @@ presented as The Appellate Case File.
 
 ## Classroom experience
 
+- Dedicated navy-and-gold introduction with the title What if matalo sa MTC?,
+  a Start presenting button and an interactive roadmap. Introduction links
+  return to the cover from the case file. The root URL and #home open this page.
 - Nine indexed case-file tabs with selectable conclusions and explanation reveals.
 - Connected nine-section appeal map with selectable nodes and exploration progress.
 - Concise legal principles and a scenario challenge for every section.
