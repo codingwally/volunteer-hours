@@ -1,12 +1,14 @@
 # Rule 40 — What if matalo sa MTC?
 
-An interactive classroom presentation of Philippine Rule 40, Sections 1–9.
+An interactive classroom presentation of Philippine Rule 40, Sections 1–9,
+presented as The Appellate Case File.
 
 ## Classroom experience
 
+- Nine indexed case-file tabs with selectable conclusions and explanation reveals.
 - Connected nine-section appeal map with selectable nodes and exploration progress.
 - Concise legal principles and a scenario challenge for every section.
-- Branching Section 8 exercise with remand, original trial and appellate-decision outcomes.
+- Editable Section 8 procedural facts covering seven paths to six distinct outcomes.
 - Complete rule text, qualifications, additional examples and primary authorities on demand.
 - Interactive foundations and a 12-question assessment with explanations and scoring.
 
@@ -29,7 +31,8 @@ Full provisions derive from the Supreme Court's 2019 Rules compilation.
 Special-procedure qualifications include the 2022 Expedited Rules and OCA
 Circular 280-2023. Relevant Supreme Court decisions are linked in the interface.
 Government rule text is distinguished from the authored educational explanations.
-The decorative gold numeral artwork is AI-generated.
+The decorative stone-desk background is AI-generated. All controls, provisions
+and interactive content are actual HTML, usable independently of the artwork.
 
 ## Hosting
 
