@@ -4,12 +4,14 @@ node_modules/
 # Production build
 dist/
 
-# Environment & secrets (NEVER commit real keys)
+# Environment, local seeds & generated credentials (NEVER commit real secrets)
 .env
 .env.*
 !.env.example
 .dev.vars
 worker/.dev.vars
+supabase/seed.local.sql
+BUILD_REPORT.md
 
 # Wrangler / Cloudflare
 .wrangler/

@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'legacy-rule-40', 'node_modules', '.wrangler'],
+    ignores: ['dist', 'legacy-rule-40', 'node_modules', '.wrangler', 'scripts'],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -29,7 +29,7 @@ export default tseslint.config(
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ['worker/src/**/*.ts'],
+    files: ['functions/**/*.ts'],
     languageOptions: {
       ecmaVersion: 2022,
       globals: {

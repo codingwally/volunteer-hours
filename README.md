@@ -1,66 +1,34 @@
-# Volunteer Hours Tracker (Phase 1)
+# CLEP Volunteer Hours Tracker (60-Hour Workspace)
 
-A legal-grade volunteer and clinical practice hours ledger built for the **Philippine CLEP 1 law student pilot** (Rule 138-A, Revised Law Student Practice Rule), architected from day one to extend seamlessly to **CLEP 2** and **IBP lawyers' pro bono volunteer hours**.
+Live **Clinical Legal Education Program (CLEP)** volunteer hours tracker built with React 19, TypeScript, Vite, Tailwind CSS v4, Supabase Postgres (`pgcrypto` + `SECURITY DEFINER` RPCs + Storage), and Cloudflare Pages Functions.
 
-> Previous Rule 40 classroom presentation files are archived in [`legacy-rule-40/`](./legacy-rule-40/).
+> Previous Rule 40 classroom presentation files remain archived in [`legacy-rule-40/`](./legacy-rule-40/).
 
-## Architecture
+## Key Features
 
-- **Frontend (Cloudflare Pages):** React 19 + TypeScript + Vite + Tailwind CSS v4 (`npm run build` → `dist/`), styled in a clean Notion + subtle frosted-glass legal UI.
-  - **Student Dashboard:** Approved / Pending / Remaining bento cards with dual-layer completion progress, **"Log CLEP Hours"** modal with mandatory verification & RA 10173 consent checkbox, personal ledger with pending-only edits/withdrawals, verification receipt inspection, and CSV export.
-  - **Admin Dashboard:** Cohort metrics, search / status / track / date range filters, server-captured `Asia/Manila` timestamp, IP, and device verification metadata, and a one-click **Approve / Reject** review modal.
-  - **Automatic Dev Preview / Demo Mode:** Activates automatically whenever `VITE_SUPABASE_URL` is unset so the live Cloudflare Pages deployment works immediately out of the box with sample Philippine CLEP 1 & IBP cohort data.
-- **Database (`supabase/migrations/001_init.sql`):**
-  - `public.profiles` and `public.hour_logs` tables designed for CLEP 1, CLEP 2, and IBP Volunteer tracks (`program_track`, `school_or_chapter`, `student_or_roll_number`).
-  - Strict Row Level Security (`ENABLE` + `FORCE ROW LEVEL SECURITY`) plus `BEFORE UPDATE` immutability triggers: students can only view/edit their own profile (excluding `role` and `required_hours`) and their own `pending` logs (excluding status, review, and verification audit fields); clinic administrators see all records and perform reviews.
-- **Verification Backend (`worker/src/index.ts`):**
-  - Cloudflare Worker that validates Supabase JWTs, strictly enforces `consent_recorded === true`, captures authoritative server-side `CF-Connecting-IP`, `User-Agent` (with parsed device summary), and deterministic `Asia/Manila` (`+08:00`) timestamps, writes to Supabase, and invokes modular `syncLogToGoogleSheets()` (`worker/src/sheets.ts`).
-  - `syncLogToGoogleSheets()` is a safe no-op whenever Google Sheets secrets are unset.
+- **monday.com-Inspired, Mobile-First Student Portal (`/`)**
+  - Pure **Username + Password** authentication (`bcrypt` via `pgcrypto`, no email required) with graceful client telemetry capture (`Asia/Manila` timestamp, gadget/device + OS/browser parser, and 3-second timeout IP/geolocation/ISP lookup).
+  - **Tab 1 — Dashboard:** 60-hour Battery Progress Tracker with **Automatic Credit** on submission, prominent **Locked Grey `Proof of Completion` Box** that unlocks automatically at `>= 60.00 hrs` for uploading a signed Certificate of Completion / Final DTR, and a detailed session breakdown with photo preview & delete.
+  - **Tab 2 — Log Volunteer Hours:** Exact-minute dropdowns (**Hour 1–12**, **Exact Minute 00–59**, **AM/PM**) for Time In and Time Out, real-time duration calculation down to the minute, built-in instant CLEP site auto-suggest (+ optional Google Maps Places Autocomplete via `VITE_GOOGLE_MAPS_API_KEY`), activity chips, and client-side 1280px JPEG photo compression.
+  - **Tab 3 — Draggable Shift Planner & Monthly Calendar:** 3-stage draggable shift board (`Upcoming`, `In Progress`, `Completed`) + interactive monthly calendar. Dragging any shift into **Completed** (or tapping **Log Shift**) pre-fills Tab 2 in one action.
+  - **Tab 4 — Cohort Social Feed:** Facebook-style real-time stream of cohort volunteer sessions with avatar initials, exact hours badge, tap-to-zoom photo lightbox, and applause reaction toggles.
+- **Hidden Admin Monitoring Portal (`/clep-admin-monitor`)**
+  - Zero links or hints in the student UI; passcode-gated monitoring console with Cohort KPIs, Student Progress & 1-click Password Reset Table, Complete Activity & Telemetry Ledger (Manila time, IP, geolocation/ISP, cellphone/gadget model + OS/browser, 1-click Remove Invalid Log, CSV export), and Login Audit Log tab.
+- **Zero-Setup Google Sheets Backup (`/api/sheet-export.csv`)**
+  - Cloudflare Pages Function (`functions/api/sheet-export.csv.ts`) calling `export_clep_logs_csv(p_token)` for direct `=IMPORTDATA("...")` live backup inside Google Sheets.
 
-## Local Development
+## Database Setup (Supabase)
 
-```bash
-npm install
-npm run dev
-```
+1. Run [`supabase/migrations/002_clep_live_schema.sql`](./supabase/migrations/002_clep_live_schema.sql) in the Supabase SQL Editor.
+2. Configure your public Supabase project URL and publishable/anon key in `.env` (for local dev) and Cloudflare Pages environment variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, plus optional `VITE_GOOGLE_MAPS_API_KEY`) — or set the public client fallback in `src/lib/supabaseConfig.ts`.
+3. Never commit `service_role` keys or private secrets to Git.
 
-Leave `VITE_SUPABASE_URL` empty to run immediately in **Dev Preview / Demo Mode**.
-
-### Verification Commands
+## Commands
 
 ```bash
-npm run typecheck   # Frontend + Cloudflare Worker TypeScript checks
-npm run lint        # ESLint across src/ and worker/src/
-npm run build       # Typecheck + production Vite bundle to dist/
+npm ci
+npm run typecheck       # Frontend + Cloudflare Pages Function TypeScript checks
+npm run lint            # ESLint across src/ and functions/
+npm run build           # Typecheck + production Vite bundle to dist/
+npm run verify:supabase # End-to-end live Supabase RPC verification + cleanup
 ```
-
-## Production Deployment
-
-### 1. Supabase Setup
-1. Run `supabase/migrations/001_init.sql` in the Supabase SQL Editor (or via `supabase db push`).
-2. Promote your clinic administrator profile once registered:
-   ```sql
-   update public.profiles set role = 'admin' where email = 'director@example.edu.ph';
-   ```
-
-### 2. Cloudflare Worker (`worker/`)
-Configure secrets via Wrangler (never commit keys to Git):
-
-```bash
-cd worker
-wrangler secret put SUPABASE_URL
-wrangler secret put SUPABASE_ANON_KEY
-wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-# Optional HS256 JWT check:
-wrangler secret put SUPABASE_JWT_SECRET
-# Optional Google Sheets audit mirror (safe no-op if omitted):
-wrangler secret put GOOGLE_SHEETS_SPREADSHEET_ID
-wrangler secret put GOOGLE_SERVICE_ACCOUNT_EMAIL
-wrangler secret put GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY
-wrangler deploy
-```
-
-### 3. Cloudflare Pages (Frontend)
-- **Build command:** `npm run build`
-- **Build output directory:** `dist`
-- **Environment variables:** Copy variable names from [`.env.example`](./.env.example) (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_WORKER_API_URL`).

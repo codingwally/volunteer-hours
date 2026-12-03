@@ -1,15 +1,16 @@
 {
   "name": "volunteer-hours",
   "private": true,
-  "version": "1.0.0",
-  "description": "Phase 1 Volunteer Hours Tracker for Philippine CLEP 1 law students (extensible to IBP volunteer lawyers).",
+  "version": "2.0.0",
+  "description": "Live CLEP Volunteer Hours Tracker (60-Hour Clinical Legal Education Program) with monday.com-inspired mobile-first workspace.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc -b --noEmit && tsc -p worker/tsconfig.json --noEmit",
+    "typecheck": "tsc -b --noEmit && tsc -p functions/tsconfig.json --noEmit",
     "lint": "eslint .",
     "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:supabase": "node scripts/verify-supabase.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

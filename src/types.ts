@@ -1,118 +1,155 @@
-export type UserRole = 'student' | 'lawyer' | 'admin';
+export const CLEP_TARGET_HOURS = 60;
+export const CLEP_TARGET_MINUTES = 60 * 60; // 3600 exact minutes
 
-export type ProgramTrack = 'clep_1' | 'clep_2' | 'ibp_volunteer';
+export type StudentTab = 'dashboard' | 'log' | 'planner' | 'feed';
 
-export type LogStatus = 'pending' | 'approved' | 'rejected';
+export type PlannedShiftStage = 'upcoming' | 'in_progress' | 'completed';
 
-export type ActivityCategory =
-  | 'client_intake'
-  | 'legal_research'
-  | 'pleading_drafting'
-  | 'court_observation'
-  | 'community_legal_ed'
-  | 'mediation_adr'
-  | 'pro_bono_counsel'
-  | 'other';
+export type TimePeriod = 'AM' | 'PM';
 
-export interface Profile {
+export interface TimeParts {
+  hour: number; // 1..12
+  minute: number; // 0..59
+  period: TimePeriod;
+}
+
+export interface DurationCalculation {
+  valid: boolean;
+  exactMinutes: number;
+  exactHours: number;
+  humanLabel: string;
+  error?: string;
+}
+
+export interface ClientTelemetry {
+  logged_at_manila: string;
+  ip_address: string | null;
+  location: string | null;
+  isp: string | null;
+  device_model: string;
+  os_browser: string;
+  user_agent: string;
+}
+
+export interface StudentProfile {
   id: string;
-  email: string;
   full_name: string;
-  role: UserRole;
-  program_track: ProgramTrack;
-  school_or_chapter: string;
-  student_or_roll_number: string | null;
-  cohort_label: string;
-  required_hours: number;
-  created_at?: string;
-  updated_at?: string;
+  username: string;
+  completion_proof_url: string | null;
+  created_at: string;
 }
 
-export interface HourLog {
+export interface ClepLog {
   id: string;
-  user_id: string;
-  program_track: ProgramTrack;
-  activity_date: string; // YYYY-MM-DD
-  start_time: string | null;
-  end_time: string | null;
-  hours: number;
-  category: ActivityCategory;
-  clinic_or_site: string;
-  supervising_lawyer: string;
-  description: string;
-  evidence_reference: string | null;
-  status: LogStatus;
-  reviewed_by: string | null;
-  reviewed_at: string | null;
-  review_notes: string | null;
-  consent_recorded: boolean;
-  consent_version: string;
-  submitted_at_utc: string;
-  submitted_at_manila: string;
-  submitted_ip: string | null;
-  submitted_user_agent: string | null;
-  submitted_device_summary: string | null;
-  verification_source: 'worker' | 'direct_rls';
-  sheets_synced_at: string | null;
-  sheets_row_ref: string | null;
-  created_at?: string;
-  updated_at?: string;
+  student_id: string;
+  clep_date: string; // YYYY-MM-DD
+  time_in: string; // e.g. "8:07 AM"
+  time_out: string; // e.g. "11:43 AM"
+  exact_minutes: number;
+  exact_hours: number;
+  place_name: string;
+  place_address: string;
+  activity: string;
+  photo_url: string | null;
+  logged_at_manila: string;
+  created_at: string;
 }
 
-export interface HourLogWithParticipant extends HourLog {
-  participant: Pick<
-    Profile,
-    'id' | 'full_name' | 'email' | 'program_track' | 'school_or_chapter' | 'student_or_roll_number' | 'cohort_label' | 'required_hours'
-  >;
+export interface CohortFeedItem extends ClepLog {
+  full_name: string;
+  username: string;
+  reaction_count: number;
+  reacted_by_me: boolean;
 }
 
-export interface NewLogInput {
-  program_track: ProgramTrack;
-  activity_date: string;
-  start_time: string | null;
-  end_time: string | null;
-  hours: number;
-  category: ActivityCategory;
-  clinic_or_site: string;
-  supervising_lawyer: string;
-  description: string;
-  evidence_reference: string | null;
-  consent_recorded: boolean;
+export interface PlannedShift {
+  id: string;
+  student_id: string;
+  shift_date: string; // YYYY-MM-DD
+  time_in: string;
+  time_out: string;
+  place_name: string;
+  place_address: string;
+  planned_activity: string;
+  stage: PlannedShiftStage;
+  created_at: string;
 }
 
-export interface ReviewDecisionInput {
-  logId: string;
-  status: Extract<LogStatus, 'approved' | 'rejected'>;
-  review_notes: string;
+export interface StudentPortalData {
+  student: StudentProfile;
+  total_minutes: number;
+  total_hours: number;
+  own_logs: ClepLog[];
+  planned_shifts: PlannedShift[];
+  cohort_feed: CohortFeedItem[];
 }
 
-export const CONSENT_VERSION = 'v1.0-clep-ph';
+export interface PrefillShiftPayload {
+  shiftId?: string;
+  date: string;
+  timeIn: string;
+  timeOut: string;
+  placeName: string;
+  placeAddress: string;
+  activity: string;
+}
 
-export const CONSENT_STATEMENT =
-  'I certify under my law student / legal aid honor commitment (Rule 138-A, Revised Law Student Practice Rule) that the volunteer hours and tasks reported above are true and personally rendered. Pursuant to the Data Privacy Act of 2012 (RA 10173), I consent to server-side capture of my Asia/Manila submission timestamp, IP address, and browser/device user-agent strictly for clinic verification and audit review.';
+export interface ClepSitePreset {
+  name: string;
+  address: string;
+  category: string;
+}
 
-export const CATEGORY_LABELS: Record<ActivityCategory, string> = {
-  client_intake: 'Client Intake & Interview',
-  legal_research: 'Legal Research & Memo',
-  pleading_drafting: 'Pleading / Affidavit Drafting',
-  court_observation: 'Court Observation',
-  community_legal_ed: 'Community Legal Education',
-  mediation_adr: 'Mediation / ADR Assistance',
-  pro_bono_counsel: 'Pro Bono Legal Counsel',
-  other: 'Other Clinic Service',
-};
+export interface LastLoginInfo {
+  logged_in_at_manila: string;
+  ip_address: string | null;
+  location: string | null;
+  isp: string | null;
+  device_model: string | null;
+  os_browser: string | null;
+}
 
-export const TRACK_LABELS: Record<ProgramTrack, { short: string; full: string }> = {
-  clep_1: {
-    short: 'CLEP 1',
-    full: 'CLEP Level 1 — Law Student Pilot',
-  },
-  clep_2: {
-    short: 'CLEP 2',
-    full: 'CLEP Level 2 — Supervised Practice',
-  },
-  ibp_volunteer: {
-    short: 'IBP Pro Bono',
-    full: 'IBP Volunteer Lawyer Legal Aid',
-  },
-};
+export interface AdminStudentSummary extends StudentProfile {
+  total_minutes: number;
+  total_hours: number;
+  log_count: number;
+  last_login: LastLoginInfo | null;
+}
+
+export interface AdminClepLog extends ClepLog {
+  full_name: string;
+  username: string;
+  ip_address: string | null;
+  location: string | null;
+  isp: string | null;
+  device_model: string | null;
+  os_browser: string | null;
+  user_agent: string | null;
+}
+
+export interface LoginLog {
+  id: string;
+  student_id: string;
+  username: string;
+  full_name: string;
+  logged_in_at_manila: string;
+  ip_address: string | null;
+  location: string | null;
+  isp: string | null;
+  device_model: string | null;
+  os_browser: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
+
+export interface AdminDashboardData {
+  summary: {
+    total_students: number;
+    completed_students: number;
+    total_cohort_hours: number;
+    logins_today: number;
+  };
+  students: AdminStudentSummary[];
+  clep_logs: AdminClepLog[];
+  login_logs: LoginLog[];
+}
