@@ -1,5 +1,6 @@
 import type {
   AdminDashboardData,
+  ApiHealthStatus,
   ClientTelemetry,
   CohortFeedItem,
   PlannedShift,
@@ -7,11 +8,33 @@ import type {
   StudentPortalData,
   StudentProfile,
 } from '../types';
-import { getSupabaseClient } from './supabase';
 
-function toFriendlyError(error: { message?: string } | null, fallback: string): Error {
-  const message = error?.message?.trim();
-  return new Error(message || fallback);
+async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init);
+  const contentType = response.headers.get('Content-Type') || '';
+  const isJson = contentType.includes('application/json');
+
+  if (!response.ok) {
+    if (isJson) {
+      const payload = (await response.json()) as { error?: string };
+      throw new Error(payload.error || `Request failed (${response.status})`);
+    }
+    const text = await response.text();
+    throw new Error(text.trim() || `Request failed (${response.status})`);
+  }
+
+  if (!isJson) {
+    throw new Error('Unexpected response format from server.');
+  }
+  return (await response.json()) as T;
+}
+
+export async function checkApiHealth(): Promise<ApiHealthStatus> {
+  try {
+    return await apiRequest<ApiHealthStatus>('/api/health', { method: 'GET' });
+  } catch {
+    return { ok: false, db_connected: false, admin_initialized: false };
+  }
 }
 
 export async function signupStudent(
@@ -20,17 +43,17 @@ export async function signupStudent(
   password: string,
   telemetry: ClientTelemetry,
 ): Promise<StudentProfile> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('signup_student', {
-    p_full_name: fullName.trim(),
-    p_username: username.trim().toLowerCase(),
-    p_password: password,
-    p_telemetry: telemetry,
+  return apiRequest<StudentProfile>('/api/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'signup',
+      full_name: fullName.trim(),
+      username: username.trim().toLowerCase(),
+      password,
+      telemetry,
+    }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Could not create your CLEP account.');
-  }
-  return data as StudentProfile;
 }
 
 export async function loginStudent(
@@ -38,27 +61,41 @@ export async function loginStudent(
   password: string,
   telemetry: ClientTelemetry,
 ): Promise<StudentProfile> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('login_student', {
-    p_username: username.trim().toLowerCase(),
-    p_password: password,
-    p_telemetry: telemetry,
+  return apiRequest<StudentProfile>('/api/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'login',
+      username: username.trim().toLowerCase(),
+      password,
+      telemetry,
+    }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Invalid username or password.');
-  }
-  return data as StudentProfile;
 }
 
 export async function fetchStudentPortalData(studentId: string): Promise<StudentPortalData> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('get_student_portal_data', {
-    p_student_id: studentId,
+  return apiRequest<StudentPortalData>(
+    `/api/portal?student_id=${encodeURIComponent(studentId)}`,
+    { method: 'GET' },
+  );
+}
+
+async function uploadMediaFile(
+  bucket: 'clep-photos' | 'clep-completion-proofs',
+  studentId: string,
+  blob: Blob,
+  filename: string,
+): Promise<string> {
+  const form = new FormData();
+  form.append('bucket', bucket);
+  form.append('student_id', studentId);
+  form.append('file', blob, filename);
+
+  const result = await apiRequest<{ url: string }>('/api/media', {
+    method: 'POST',
+    body: form,
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Could not load your CLEP workspace.');
-  }
-  return data as StudentPortalData;
+  return result.url;
 }
 
 export async function uploadClepPhoto(
@@ -66,39 +103,15 @@ export async function uploadClepPhoto(
   blob: Blob,
   filename: string,
 ): Promise<string> {
-  const supabase = getSupabaseClient();
-  const path = `${studentId}/${Date.now()}-${filename}`;
-  const { error } = await supabase.storage.from('clep-photos').upload(path, blob, {
-    contentType: 'image/jpeg',
-    upsert: true,
-    cacheControl: '31536000',
-  });
-  if (error) {
-    throw toFriendlyError(error, 'Failed to upload volunteer proof photo.');
-  }
-  const { data } = supabase.storage.from('clep-photos').getPublicUrl(path);
-  return data.publicUrl;
+  return uploadMediaFile('clep-photos', studentId, blob, filename);
 }
 
 export async function uploadCompletionProof(
   studentId: string,
   file: Blob,
   filename: string,
-  contentType: string,
 ): Promise<string> {
-  const supabase = getSupabaseClient();
-  const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60) || 'completion-proof';
-  const path = `${studentId}/${Date.now()}-${safeName}`;
-  const { error } = await supabase.storage.from('clep-completion-proofs').upload(path, file, {
-    contentType,
-    upsert: true,
-    cacheControl: '31536000',
-  });
-  if (error) {
-    throw toFriendlyError(error, 'Failed to upload Proof of Completion.');
-  }
-  const { data } = supabase.storage.from('clep-completion-proofs').getPublicUrl(path);
-  return data.publicUrl;
+  return uploadMediaFile('clep-completion-proofs', studentId, file, filename);
 }
 
 export interface CreateClepLogInput {
@@ -116,47 +129,38 @@ export interface CreateClepLogInput {
 }
 
 export async function createClepLog(input: CreateClepLogInput): Promise<CohortFeedItem> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('create_clep_log', {
-    p_student_id: input.studentId,
-    p_clep_date: input.clepDate,
-    p_time_in: input.timeIn,
-    p_time_out: input.timeOut,
-    p_exact_minutes: input.exactMinutes,
-    p_exact_hours: input.exactHours,
-    p_place_name: input.placeName.trim(),
-    p_place_address: input.placeAddress.trim(),
-    p_activity: input.activity.trim(),
-    p_photo_url: input.photoUrl,
-    p_telemetry: input.telemetry,
+  return apiRequest<CohortFeedItem>('/api/logs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      student_id: input.studentId,
+      clep_date: input.clepDate,
+      time_in: input.timeIn,
+      time_out: input.timeOut,
+      exact_minutes: input.exactMinutes,
+      exact_hours: input.exactHours,
+      place_name: input.placeName.trim(),
+      place_address: input.placeAddress.trim(),
+      activity: input.activity.trim(),
+      photo_url: input.photoUrl,
+      telemetry: input.telemetry,
+    }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Failed to log volunteer hours.');
-  }
-  return data as CohortFeedItem;
 }
 
 export async function deleteOwnClepLog(logId: string, studentId: string): Promise<void> {
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.rpc('delete_own_clep_log', {
-    p_log_id: logId,
-    p_student_id: studentId,
-  });
-  if (error) {
-    throw toFriendlyError(error, 'Failed to delete log entry.');
-  }
+  await apiRequest<{ deleted: boolean }>(
+    `/api/logs?id=${encodeURIComponent(logId)}&student_id=${encodeURIComponent(studentId)}`,
+    { method: 'DELETE' },
+  );
 }
 
 export async function saveCompletionProof(studentId: string, url: string): Promise<StudentProfile> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('save_completion_proof', {
-    p_student_id: studentId,
-    p_url: url,
+  return apiRequest<StudentProfile>('/api/completion-proof', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ student_id: studentId, url }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Failed to save Proof of Completion.');
-  }
-  return data as StudentProfile;
 }
 
 export async function createPlannedShift(input: {
@@ -169,22 +173,21 @@ export async function createPlannedShift(input: {
   plannedActivity: string;
   stage?: PlannedShiftStage;
 }): Promise<PlannedShift> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('manage_planned_shift', {
-    p_action: 'create',
-    p_student_id: input.studentId,
-    p_shift_date: input.shiftDate,
-    p_time_in: input.timeIn,
-    p_time_out: input.timeOut,
-    p_place_name: input.placeName.trim(),
-    p_place_address: input.placeAddress.trim(),
-    p_planned_activity: input.plannedActivity.trim(),
-    p_stage: input.stage ?? 'upcoming',
+  return apiRequest<PlannedShift>('/api/shifts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'create',
+      student_id: input.studentId,
+      shift_date: input.shiftDate,
+      time_in: input.timeIn,
+      time_out: input.timeOut,
+      place_name: input.placeName.trim(),
+      place_address: input.placeAddress.trim(),
+      planned_activity: input.plannedActivity.trim(),
+      stage: input.stage ?? 'upcoming',
+    }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Could not create planned shift.');
-  }
-  return data as PlannedShift;
 }
 
 export async function movePlannedShiftStage(
@@ -192,55 +195,68 @@ export async function movePlannedShiftStage(
   shiftId: string,
   stage: PlannedShiftStage,
 ): Promise<PlannedShift> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('manage_planned_shift', {
-    p_action: 'move_stage',
-    p_student_id: studentId,
-    p_shift_id: shiftId,
-    p_stage: stage,
+  return apiRequest<PlannedShift>('/api/shifts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'move_stage',
+      student_id: studentId,
+      shift_id: shiftId,
+      stage,
+    }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Could not update shift stage.');
-  }
-  return data as PlannedShift;
 }
 
 export async function deletePlannedShift(studentId: string, shiftId: string): Promise<void> {
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.rpc('manage_planned_shift', {
-    p_action: 'delete',
-    p_student_id: studentId,
-    p_shift_id: shiftId,
+  await apiRequest<{ deleted: boolean }>('/api/shifts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'delete',
+      student_id: studentId,
+      shift_id: shiftId,
+    }),
   });
-  if (error) {
-    throw toFriendlyError(error, 'Could not delete planned shift.');
-  }
 }
 
 export async function toggleLogReaction(
   logId: string,
   studentId: string,
 ): Promise<{ log_id: string; reacted: boolean; reaction_count: number }> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('toggle_log_reaction', {
-    p_log_id: logId,
-    p_student_id: studentId,
-  });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Could not toggle reaction.');
+  return apiRequest<{ log_id: string; reacted: boolean; reaction_count: number }>(
+    '/api/reactions',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ log_id: logId, student_id: studentId }),
+    },
+  );
+}
+
+export async function checkAdminStatus(): Promise<{ db_connected: boolean; initialized: boolean }> {
+  try {
+    return await apiRequest<{ db_connected: boolean; initialized: boolean }>('/api/admin', {
+      method: 'GET',
+    });
+  } catch {
+    return { db_connected: false, initialized: false };
   }
-  return data as { log_id: string; reacted: boolean; reaction_count: number };
+}
+
+export async function adminSetupPasscode(passcode: string): Promise<AdminDashboardData> {
+  return apiRequest<AdminDashboardData>('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'setup', passcode }),
+  });
 }
 
 export async function adminGetDashboard(passcode: string): Promise<AdminDashboardData> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('admin_get_dashboard', {
-    p_passcode: passcode,
+  return apiRequest<AdminDashboardData>('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'dashboard', passcode }),
   });
-  if (error || !data) {
-    throw toFriendlyError(error, 'Invalid admin passcode or unable to load monitor.');
-  }
-  return data as AdminDashboardData;
 }
 
 export async function adminResetPassword(
@@ -248,24 +264,32 @@ export async function adminResetPassword(
   studentId: string,
   newPassword: string,
 ): Promise<void> {
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.rpc('admin_reset_password', {
-    p_passcode: passcode,
-    p_student_id: studentId,
-    p_new_password: newPassword,
+  await apiRequest<{ updated: boolean }>('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'reset_password',
+      passcode,
+      student_id: studentId,
+      new_password: newPassword,
+    }),
   });
-  if (error) {
-    throw toFriendlyError(error, 'Failed to reset student password.');
-  }
 }
 
 export async function adminDeleteLog(passcode: string, logId: string): Promise<void> {
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.rpc('admin_delete_log', {
-    p_passcode: passcode,
-    p_log_id: logId,
+  await apiRequest<{ deleted: boolean }>('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete_log', passcode, log_id: logId }),
   });
-  if (error) {
-    throw toFriendlyError(error, 'Failed to remove log entry.');
-  }
+}
+
+export async function adminRotateExportToken(
+  passcode: string,
+): Promise<{ sheet_export_token: string }> {
+  return apiRequest<{ sheet_export_token: string }>('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'rotate_export_token', passcode }),
+  });
 }

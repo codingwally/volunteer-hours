@@ -1,15 +1,19 @@
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertCircle,
   Award,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
+  Database,
   Download,
   ExternalLink,
   Eye,
   EyeOff,
   FileCheck2,
+  FileSpreadsheet,
   Globe,
   KeyRound,
   Loader2,
@@ -19,13 +23,20 @@ import {
   Search,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
-import { adminDeleteLog, adminGetDashboard, adminResetPassword } from '../lib/api';
+import {
+  adminDeleteLog,
+  adminGetDashboard,
+  adminResetPassword,
+  adminRotateExportToken,
+  adminSetupPasscode,
+  checkAdminStatus,
+} from '../lib/api';
 import { buildClepLogsCsv } from '../lib/csv';
-import { isSupabaseConfigured } from '../lib/supabase';
 import {
   formatDisplayDate,
   formatHoursNumber,
@@ -43,6 +54,10 @@ import { PhotoLightbox, type LightboxImage } from './PhotoLightbox';
 type AdminTab = 'students' | 'ledger' | 'logins';
 
 export function AdminMonitorPortal() {
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [dbConnected, setDbConnected] = useState(true);
+  const [adminInitialized, setAdminInitialized] = useState(true);
+
   const [passcodeInput, setPasscodeInput] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [activePasscode, setActivePasscode] = useState<string | null>(null);
@@ -54,6 +69,8 @@ export function AdminMonitorPortal() {
   const [searchQuery, setSearchQuery] = useState('');
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [copiedFormula, setCopiedFormula] = useState(false);
+  const [rotatingToken, setRotatingToken] = useState(false);
 
   // Reset Password Modal
   const [resetTarget, setResetTarget] = useState<AdminStudentSummary | null>(null);
@@ -64,6 +81,19 @@ export function AdminMonitorPortal() {
   // Delete Log Confirmation
   const [confirmDeleteLogId, setConfirmDeleteLogId] = useState<string | null>(null);
   const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void checkAdminStatus().then((status) => {
+      if (!active) return;
+      setDbConnected(status.db_connected);
+      setAdminInitialized(status.initialized);
+      setStatusLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const notify = (message: string) => {
     setToast(message);
@@ -79,6 +109,7 @@ export function AdminMonitorPortal() {
       const data = await adminGetDashboard(passcode);
       setDashboard(data);
       setActivePasscode(passcode);
+      setAdminInitialized(true);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Invalid admin passcode.');
       if (!dashboard) {
@@ -89,10 +120,39 @@ export function AdminMonitorPortal() {
     }
   };
 
-  const handleUnlock = async (e: FormEvent) => {
+  const handleAuthSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!passcodeInput.trim()) return;
-    await loadDashboard(passcodeInput.trim());
+    const trimmed = passcodeInput.trim();
+    if (!trimmed) return;
+
+    if (!adminInitialized) {
+      if (trimmed.length < 6) {
+        setAuthError('Please choose an admin passcode of at least 6 characters.');
+        return;
+      }
+      setLoading(true);
+      setAuthError(null);
+      try {
+        const data = await adminSetupPasscode(trimmed);
+        setDashboard(data);
+        setActivePasscode(trimmed);
+        setAdminInitialized(true);
+        notify('Admin passcode saved in D1 & Google Sheets token generated!');
+      } catch (err) {
+        setAuthError(err instanceof Error ? err.message : 'Unable to initialize admin passcode.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    await loadDashboard(trimmed);
+  };
+
+  const generateMemorablePasscode = () => {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    setPasscodeInput(`CLEP-PAMSU-${num}`);
+    setShowPasscode(true);
   };
 
   const handleResetPasswordSubmit = async (e: FormEvent) => {
@@ -131,8 +191,45 @@ export function AdminMonitorPortal() {
     }
   };
 
+  const handleRotateExportToken = async () => {
+    if (!activePasscode || rotatingToken) return;
+    setRotatingToken(true);
+    try {
+      const { sheet_export_token } = await adminRotateExportToken(activePasscode);
+      setDashboard((prev) => (prev ? { ...prev, sheet_export_token } : prev));
+      notify('Generated a fresh Google Sheets export token.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not rotate export token.');
+    } finally {
+      setRotatingToken(false);
+    }
+  };
+
+  const sheetFormula = useMemo(() => {
+    const token = dashboard?.sheet_export_token;
+    if (!token) return '';
+    const origin =
+      typeof window !== 'undefined' && window.location.origin.startsWith('http')
+        ? window.location.origin
+        : 'https://volunteer-hours-8ca.pages.dev';
+    return `=IMPORTDATA("${origin}/api/sheet-export.csv?token=${token}")`;
+  }, [dashboard?.sheet_export_token]);
+
+  const handleCopyFormula = async () => {
+    if (!sheetFormula) return;
+    try {
+      await navigator.clipboard.writeText(sheetFormula);
+      setCopiedFormula(true);
+      notify('Copied Google Sheets =IMPORTDATA formula! Paste it into cell A1.');
+      window.setTimeout(() => setCopiedFormula(false), 2500);
+    } catch {
+      notify('Select and copy the formula manually.');
+    }
+  };
+
   const handleExportCsv = () => {
     if (!dashboard) return;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const csv = buildClepLogsCsv(
       dashboard.clep_logs.map((log) => ({
         logged_at_manila: log.logged_at_manila,
@@ -146,7 +243,11 @@ export function AdminMonitorPortal() {
           ? `${log.place_name} — ${log.place_address}`
           : log.place_name,
         activity: log.activity,
-        photo_proof_url: log.photo_url || '',
+        photo_proof_url: log.photo_url
+          ? log.photo_url.startsWith('/')
+            ? `${origin}${log.photo_url}`
+            : log.photo_url
+          : '',
         ip_address: log.ip_address || '',
         location:
           log.location && log.isp
@@ -212,7 +313,7 @@ export function AdminMonitorPortal() {
     );
   }, [dashboard, q]);
 
-  // Locked Gate Screen
+  // Locked Gate / First-Time Setup Screen
   if (!dashboard || !activePasscode) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#181B34] px-4 py-10">
@@ -226,43 +327,62 @@ export function AdminMonitorPortal() {
                 Restricted CLEP Monitor
               </p>
               <h1 className="font-display text-xl font-extrabold text-[#323338]">
-                Admin Monitoring Portal
+                {adminInitialized ? 'Admin Monitoring Portal' : 'First-Time Admin Setup'}
               </h1>
             </div>
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-[#676879]">
-            Enter the clinic monitoring passcode to inspect student 60-hour progress, telemetry
-            audit trails, gadget/IP records, and manage student password resets.
+            {adminInitialized
+              ? 'Enter your clinic monitoring passcode to inspect student 60-hour progress, Cloudflare Edge IP/geolocation telemetry, gadget audit logs, and password resets.'
+              : 'Your free Cloudflare D1 database is live! Choose a memorable Admin Passcode below to lock this monitoring portal and auto-generate your Google Sheets backup formula.'}
           </p>
 
-          {!isSupabaseConfigured && (
+          {!statusLoading && !dbConnected && (
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#FDAB3D]/40 bg-[#FFF8EB] p-3 text-xs text-[#8A5300]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D9820B]" />
+              <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#D9820B]" />
               <span>
-                Supabase connection pending. Configure <code>VITE_SUPABASE_URL</code> and{' '}
-                <code>VITE_SUPABASE_ANON_KEY</code> to unlock live admin monitoring.
+                Bind your free Cloudflare D1 database in{' '}
+                <strong>Cloudflare Pages → Settings → Bindings → Add D1 database</strong> (variable
+                name: <code className="mono-num font-bold">DB</code>) to activate live monitoring.
               </span>
             </div>
           )}
 
-          <form onSubmit={handleUnlock} className="mt-5 space-y-4">
+          <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
             <div>
-              <label
-                htmlFor="admin-passcode"
-                className="mb-1.5 block text-xs font-bold tracking-wide text-[#323338] uppercase"
-              >
-                Admin Passcode
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="admin-passcode"
+                  className="text-xs font-bold tracking-wide text-[#323338] uppercase"
+                >
+                  {adminInitialized ? 'Admin Passcode' : 'Create Admin Passcode'}
+                </label>
+                {!adminInitialized && (
+                  <button
+                    type="button"
+                    onClick={generateMemorablePasscode}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0073EA] hover:underline"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Suggest Passcode
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#676879]" />
                 <input
                   id="admin-passcode"
                   type={showPasscode ? 'text' : 'password'}
                   required
+                  minLength={6}
                   value={passcodeInput}
                   onChange={(e) => setPasscodeInput(e.target.value)}
-                  placeholder="Enter admin monitoring passcode"
+                  placeholder={
+                    adminInitialized
+                      ? 'Enter admin monitoring passcode'
+                      : 'e.g., CLEP-PAMSU-2026'
+                  }
                   autoComplete="off"
                   className="monday-input min-h-[46px] py-2.5 pr-11 pl-10 text-sm font-semibold"
                 />
@@ -286,18 +406,18 @@ export function AdminMonitorPortal() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || statusLoading}
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#181B34] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#252A4E] disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Verifying Passcode…
+                  {adminInitialized ? 'Verifying Passcode…' : 'Initializing Portal…'}
                 </>
               ) : (
                 <>
                   <ShieldCheck className="h-4 w-4 text-[#00C875]" />
-                  Unlock Monitoring Portal
+                  {adminInitialized ? 'Unlock Monitoring Portal' : 'Save Passcode & Open Monitor'}
                 </>
               )}
             </button>
@@ -321,7 +441,7 @@ export function AdminMonitorPortal() {
                 CLEP Admin Monitoring Portal
               </h1>
               <p className="text-[11px] text-slate-300">
-                Cohort Hours, Device/IP Telemetry &amp; Audit Ledger · Asia/Manila
+                Cloudflare D1 Live Ledger · Edge IP/Geo Telemetry · Asia/Manila
               </p>
             </div>
           </div>
@@ -363,6 +483,46 @@ export function AdminMonitorPortal() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6">
+        {/* Live Google Sheets =IMPORTDATA Backup Card */}
+        {sheetFormula && (
+          <section className="monday-card flex flex-col gap-3 border-[#00C875]/35 bg-gradient-to-r from-white to-[#F2FCF7] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E3FAF0] text-[#008A50]">
+                <FileSpreadsheet className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-[#323338]">
+                  Zero-Setup Google Sheets Live Backup (Paste into Cell A1)
+                </p>
+                <code className="mono-num mt-1 block truncate rounded-lg bg-[#F0F2F7] px-2.5 py-1 text-[11px] font-semibold text-[#181B34]">
+                  {sheetFormula}
+                </code>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyFormula()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0073EA] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0060B9]"
+              >
+                {copiedFormula ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedFormula ? 'Copied!' : 'Copy Formula'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRotateExportToken()}
+                disabled={rotatingToken}
+                title="Generate a new export token"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#D0D4E4] bg-white px-3 py-2 text-xs font-bold text-[#676879] hover:text-[#323338]"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${rotatingToken ? 'animate-spin' : ''}`} />
+                Rotate
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* Cohort KPIs */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="monday-card flex items-center gap-3.5 p-5">
@@ -872,7 +1032,11 @@ export function AdminMonitorPortal() {
                   disabled={resetting}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#0073EA] px-4 py-2 text-xs font-bold text-white hover:bg-[#0060B9] disabled:opacity-60"
                 >
-                  {resetting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
+                  {resetting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <KeyRound className="h-3.5 w-3.5" />
+                  )}
                   Save New Password
                 </button>
               </div>

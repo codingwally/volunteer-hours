@@ -10,5 +10,11 @@
     "skipLibCheck": true,
     "isolatedModules": true
   },
-  "include": ["./**/*.ts", "../src/lib/csv.ts", "../src/lib/supabaseConfig.ts"]
+  "include": [
+    "./**/*.ts",
+    "../src/lib/csv.ts",
+    "../src/lib/telemetry.ts",
+    "../src/lib/time.ts",
+    "../src/types.ts"
+  ]
 }

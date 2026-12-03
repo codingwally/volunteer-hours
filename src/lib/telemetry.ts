@@ -120,7 +120,8 @@ interface IpWhoIsResponse {
  * authentication and log submission are NEVER blocked by network issues.
  */
 export async function captureClientTelemetry(timeoutMs = 3000): Promise<ClientTelemetry> {
-  const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const nav = (globalThis as { navigator?: { userAgent?: string } }).navigator;
+  const userAgent = nav?.userAgent ?? '';
   const { deviceModel, osBrowser } = parseDeviceAndBrowser(userAgent);
   const loggedAtManila = getManilaTimestampNow();
 

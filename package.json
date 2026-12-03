@@ -9,11 +9,9 @@
     "typecheck": "tsc -b --noEmit && tsc -p functions/tsconfig.json --noEmit",
     "lint": "eslint .",
     "build": "npm run typecheck && vite build",
-    "preview": "vite preview",
-    "verify:supabase": "node scripts/verify-supabase.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

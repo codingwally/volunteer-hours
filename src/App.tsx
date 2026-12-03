@@ -13,7 +13,6 @@ import {
   fetchStudentPortalData,
   movePlannedShiftStage,
 } from './lib/api';
-import { isSupabaseConfigured } from './lib/supabase';
 import type {
   CohortFeedItem,
   PlannedShift,
@@ -69,7 +68,7 @@ export default function App() {
 function StudentWorkspace() {
   const [student, setStudent] = useState<StudentProfile | null>(() => readStoredStudent());
   const [portalData, setPortalData] = useState<StudentPortalData | null>(null);
-  const [loadingPortal, setLoadingPortal] = useState<boolean>(Boolean(student && isSupabaseConfigured));
+  const [loadingPortal, setLoadingPortal] = useState<boolean>(Boolean(student));
   const [refreshing, setRefreshing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 
@@ -90,10 +89,6 @@ function StudentWorkspace() {
 
   const hydratePortal = useCallback(
     async (studentId: string, silent = false) => {
-      if (!isSupabaseConfigured) {
-        setLoadingPortal(false);
-        return;
-      }
       if (silent) {
         setRefreshing(true);
       } else {

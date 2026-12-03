@@ -1,10 +1,11 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   BatteryCharging,
   CalendarRange,
   CheckCircle2,
+  Database,
   Eye,
   EyeOff,
   Loader2,
@@ -14,8 +15,7 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import { loginStudent, signupStudent } from '../lib/api';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { checkApiHealth, loginStudent, signupStudent } from '../lib/api';
 import { captureClientTelemetry } from '../lib/telemetry';
 import type { StudentProfile } from '../types';
 
@@ -31,6 +31,18 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'unbound'>('checking');
+
+  useEffect(() => {
+    let active = true;
+    void checkApiHealth().then((health) => {
+      if (!active) return;
+      setDbStatus(health.db_connected ? 'connected' : 'unbound');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -129,7 +141,6 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
         {/* Right Pure Username + Password Auth Card (first on mobile) */}
         <section className="order-1 min-w-0 lg:order-2 lg:col-span-6">
-          {/* Compact Mobile Header above Auth Card */}
           <div className="mb-4 flex items-center gap-2.5 lg:hidden">
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0073EA] text-white shadow-sm">
               <Scale className="h-5 w-5" />
@@ -176,20 +187,17 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
               </button>
             </div>
 
-            {!isSupabaseConfigured && (
+            {dbStatus === 'unbound' && (
               <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#FDAB3D]/40 bg-[#FFF8EB] p-3.5 text-xs text-[#8A5300]">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D9820B]" />
+                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#D9820B]" />
                 <div className="min-w-0 space-y-1 break-words">
-                  <p className="font-bold">Supabase Connection Pending</p>
+                  <p className="font-bold">1-Time Free Cloudflare D1 Binding Needed (20 seconds)</p>
                   <p className="leading-relaxed">
-                    Set <code className="mono-num break-all font-semibold">VITE_SUPABASE_URL</code>{' '}
-                    and{' '}
-                    <code className="mono-num break-all font-semibold">VITE_SUPABASE_ANON_KEY</code>{' '}
-                    (or update{' '}
-                    <code className="mono-num break-all font-semibold">
-                      src/lib/supabaseConfig.ts
-                    </code>
-                    ) after applying the CLEP SQL migration to activate live accounts.
+                    In Cloudflare Dashboard: create a free D1 database named{' '}
+                    <code className="mono-num font-semibold">clep-volunteer-hours</code>, then go to{' '}
+                    <strong>Pages → Settings → Bindings → Add D1 database</strong> with variable
+                    name <code className="mono-num font-semibold">DB</code>. Tables initialize
+                    automatically on first load!
                   </p>
                 </div>
               </div>
@@ -305,7 +313,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
             </form>
 
             <div className="mt-6 flex items-center justify-center gap-2 border-t border-[#E6E9EF] pt-4 text-xs text-[#676879]">
-              <CheckCircle2 className="h-4 w-4 text-[#00C875]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00C875]" />
               <span>Pure Username &amp; Password Access · Asia/Manila Time</span>
             </div>
           </div>

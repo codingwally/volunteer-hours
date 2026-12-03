@@ -149,7 +149,14 @@ export interface AdminDashboardData {
     total_cohort_hours: number;
     logins_today: number;
   };
+  sheet_export_token?: string;
   students: AdminStudentSummary[];
   clep_logs: AdminClepLog[];
   login_logs: LoginLog[];
+}
+
+export interface ApiHealthStatus {
+  ok: boolean;
+  db_connected: boolean;
+  admin_initialized: boolean;
 }

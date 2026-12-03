@@ -57,19 +57,26 @@ export async function compressImageToJpeg(
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(img, 0, 0, width, height);
 
-  const blob = await new Promise<Blob>((resolve, reject) => {
+  let currentQuality = quality;
+  let blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (output) => {
-        if (!output) {
-          reject(new Error('Failed to compress photo to JPEG.'));
-          return;
-        }
-        resolve(output);
-      },
+      (output) => (output ? resolve(output) : reject(new Error('Failed to compress photo to JPEG.'))),
       'image/jpeg',
-      quality,
+      currentQuality,
     );
   });
+
+  // Ensure compressed JPEG stays comfortably under 900 KB for fast mobile uploads & D1 storage
+  while (blob.size > 900_000 && currentQuality > 0.45) {
+    currentQuality = Math.max(0.45, currentQuality - 0.12);
+    blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (output) => (output ? resolve(output) : reject(new Error('Failed to compress photo to JPEG.'))),
+        'image/jpeg',
+        currentQuality,
+      );
+    });
+  }
 
   const previewDataUrl = canvas.toDataURL('image/jpeg', 0.72);
   const safeStem = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'proof';

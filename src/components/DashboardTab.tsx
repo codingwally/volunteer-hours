@@ -88,23 +88,16 @@ export function DashboardTab({
     try {
       let uploadBlob: Blob = file;
       let uploadName = file.name;
-      let contentType = file.type || 'application/octet-stream';
 
       if (file.type.startsWith('image/')) {
-        const compressed = await compressImageToJpeg(file, 1600, 0.86);
+        const compressed = await compressImageToJpeg(file, 1400, 0.84);
         uploadBlob = compressed.blob;
         uploadName = compressed.filename;
-        contentType = compressed.contentType;
       } else if (file.type !== 'application/pdf') {
         throw new Error('Please upload a PDF or image (JPG, PNG, WebP) of your Certificate or Final DTR.');
       }
 
-      const publicUrl = await uploadCompletionProof(
-        student.id,
-        uploadBlob,
-        uploadName,
-        contentType,
-      );
+      const publicUrl = await uploadCompletionProof(student.id, uploadBlob, uploadName);
       const updated = await saveCompletionProof(student.id, publicUrl);
       onCompletionProofSaved(updated);
       onToast('Proof of Completion uploaded and verified!');
@@ -125,7 +118,7 @@ export function DashboardTab({
     }
   };
 
-  const isPdfUrl = (url: string) => /\.pdf($|\?)/i.test(url);
+  const isPdfUrl = (url: string) => /\.pdf($|\?)|ext=pdf/i.test(url);
 
   return (
     <div className="space-y-6 animate-fade-up">
