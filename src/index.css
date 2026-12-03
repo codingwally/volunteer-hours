@@ -39,43 +39,64 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* High-craft Frosted Warm Alabaster Glass Card floating over full-screen video */
-.ot-card {
-  background-color: rgba(250, 249, 246, 0.9);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 20px;
-  box-shadow:
-    0 20px 50px rgba(9, 9, 11, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+/* 100% GPU-isolated Ambient Photo Backdrop */
+.backdrop-contain {
+  contain: strict;
 }
 
-.ot-card-alabaster {
+@keyframes kenBurnsZoom {
+  0% {
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale3d(1.06, 1.06, 1) translate3d(-0.8%, -0.4%, 0);
+  }
+}
+
+.clep-ken-burns {
+  will-change: transform, opacity;
+  transform-origin: center center;
+  animation: kenBurnsZoom 8.4s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clep-ken-burns {
+    animation: none;
+    transform: scale3d(1.02, 1.02, 1);
+  }
+}
+
+/* Crisp High-Opacity Alabaster Surface for Scrolling Feed & Lists (ZERO backdrop-blur lag) */
+.ot-card {
+  background-color: rgba(250, 249, 246, 0.96);
+  border: 1px solid rgba(9, 9, 11, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px -12px rgba(9, 9, 11, 0.36);
+}
+
+/* Lightweight Frosted Surface reserved strictly for the centered Login & Admin Gate card */
+.ot-auth-glass {
   background-color: rgba(250, 249, 246, 0.92);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 22px;
-  box-shadow:
-    0 24px 60px rgba(9, 9, 11, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -16px rgba(9, 9, 11, 0.55);
 }
 
 .ot-input {
   width: 100%;
-  background-color: rgba(250, 249, 246, 0.88);
+  background-color: #ffffff;
   border: 1px solid rgba(9, 9, 11, 0.14);
   border-radius: 12px;
   color: #09090b;
   transition:
     border-color 140ms ease,
-    box-shadow 140ms ease,
-    background-color 140ms ease;
+    box-shadow 140ms ease;
 }
 
 .ot-input::placeholder {
-  color: rgba(9, 9, 11, 0.44);
+  color: rgba(9, 9, 11, 0.42);
 }
 
 .ot-input:hover {
@@ -84,14 +105,13 @@
 
 .ot-input:focus {
   outline: none;
-  background-color: #faf9f6;
   border-color: #c69214;
-  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.22);
+  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.2);
 }
 
 .ot-select {
   appearance: none;
-  background-color: rgba(250, 249, 246, 0.92);
+  background-color: #ffffff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2309090B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
@@ -102,8 +122,7 @@
   padding-right: 2.1rem;
   transition:
     border-color 140ms ease,
-    box-shadow 140ms ease,
-    background-color 140ms ease;
+    box-shadow 140ms ease;
 }
 
 .ot-select:hover {
@@ -112,37 +131,12 @@
 
 .ot-select:focus {
   outline: none;
-  background-color: #faf9f6;
   border-color: #c69214;
-  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.22);
+  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.2);
 }
 
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-}
-
-@keyframes obsidianPulse {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.obsidian-ambient {
-  background:
-    radial-gradient(circle at 20% 20%, rgba(198, 146, 20, 0.16), transparent 45%),
-    radial-gradient(circle at 80% 78%, rgba(198, 146, 20, 0.1), transparent 50%),
-    linear-gradient(125deg, #09090b 0%, #141418 50%, #09090b 100%);
-  background-size: 180% 180%;
-  animation: obsidianPulse 20s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .obsidian-ambient {
-    animation: none;
-  }
 }
 
 .no-scrollbar::-webkit-scrollbar {

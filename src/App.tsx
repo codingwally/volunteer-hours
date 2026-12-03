@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { AdminMonitorPortal } from './components/AdminMonitorPortal';
-import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { AmbientPhotoBackdrop } from './components/AmbientPhotoBackdrop';
 import { AuthGate } from './components/AuthGate';
 import { CalendarTab } from './components/CalendarTab';
 import { FeedTab } from './components/FeedTab';
@@ -94,17 +94,20 @@ function writeDutyStartIso(iso: string | null): void {
 }
 
 export default function App() {
-  return (
-    <>
-      {/* Global Full-Screen Video Background mounted once across the entire website */}
-      <AmbientBackdrop />
-      {isAdminMonitorRoute() ? <AdminMonitorPortal /> : <StudentWorkspace />}
-    </>
-  );
+  if (isAdminMonitorRoute()) {
+    return (
+      <>
+        <AmbientPhotoBackdrop scrim="app" />
+        <AdminMonitorPortal />
+      </>
+    );
+  }
+  return <StudentWorkspace />;
 }
 
 function StudentWorkspace() {
   const [student, setStudent] = useState<StudentProfile | null>(() => readStoredStudent());
+  const [slideIndex, setSlideIndex] = useState(0);
   const [portalData, setPortalData] = useState<StudentPortalData | null>(null);
   const [loadingPortal, setLoadingPortal] = useState<boolean>(Boolean(student));
   const [refreshing, setRefreshing] = useState(false);
@@ -124,7 +127,7 @@ function StudentWorkspace() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 4000);
+    const timer = window.setTimeout(() => setToast(null), 3800);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -181,7 +184,7 @@ function StudentWorkspace() {
     const nowIso = new Date().toISOString();
     writeDutyStartIso(nowIso);
     setDutyStartIso(nowIso);
-    showToast('Duty Timer started — live ON DUTY clock is now running.');
+    showToast('Duty Timer started.');
   };
 
   const handleEndDutyAndLog = () => {
@@ -190,7 +193,6 @@ function StudentWorkspace() {
     const startParts = dateToManilaTimeParts(startDate);
     let endParts = dateToManilaTimeParts(endDate);
 
-    // Guarantee at least 1 minute rendered if student ends duty within the same minute
     if (timePartsToMinutes(endParts) <= timePartsToMinutes(startParts)) {
       const adjustedEnd = new Date(startDate.getTime() + 60_000);
       endParts = dateToManilaTimeParts(adjustedEnd);
@@ -208,9 +210,7 @@ function StudentWorkspace() {
       activity: '',
     });
     setActiveTab('feed');
-    showToast(
-      `Duty ended (${formatTimeParts(startParts)} – ${formatTimeParts(endParts)}). Complete your activity post below!`,
-    );
+    showToast(`Duty ended (${formatTimeParts(startParts)} – ${formatTimeParts(endParts)}).`);
   };
 
   const handleLogCreated = async (created: FeedPostItem, completedShiftId?: string) => {
@@ -252,9 +252,7 @@ function StudentWorkspace() {
     }
 
     setActiveTab('feed');
-    showToast(
-      `Posted! +${Number(created.exact_hours).toFixed(2)} hrs credited automatically to your 60-hour total.`,
-    );
+    showToast(`+${Number(created.exact_hours).toFixed(2)} hrs credited.`);
     if (student) {
       void hydratePortal(student.id, true);
     }
@@ -263,7 +261,7 @@ function StudentWorkspace() {
   const handleDeleteOwnLog = async (logId: string) => {
     if (!student) return;
     await deleteOwnClepLog(logId, student.id);
-    showToast('Session removed and 60-hour total updated.');
+    showToast('Session removed.');
     await hydratePortal(student.id, true);
   };
 
@@ -286,19 +284,6 @@ function StudentWorkspace() {
     setActiveTab('feed');
   };
 
-  if (!student) {
-    return <AuthGate onAuthenticated={handleAuthenticated} />;
-  }
-
-  if (loadingPortal && !portalData) {
-    return (
-      <main className="relative flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center text-[#FAF9F6]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#C69214]" />
-        <p className="text-sm font-bold">Loading Philippine Law School CLEP Feed…</p>
-      </main>
-    );
-  }
-
   const activeStudent = portalData?.student ?? student;
   const ownLogs = portalData?.own_logs ?? [];
   const plannedShifts = portalData?.planned_shifts ?? [];
@@ -308,115 +293,128 @@ function StudentWorkspace() {
   const programImpact = portalData?.program_impact;
 
   return (
-    <div className="min-h-screen bg-transparent pb-24 md:pb-12">
-      <StudentHeader
-        student={activeStudent}
-        totalHours={totalHours}
-        activeTab={activeTab}
-        dutyStartIso={dutyStartIso}
-        onStartDuty={handleStartDuty}
-        onEndDutyAndLog={handleEndDutyAndLog}
-        onChangeTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onRefresh={() => void hydratePortal(activeStudent.id, true)}
-        refreshing={refreshing}
-        onSignOut={handleSignOut}
+    <>
+      <AmbientPhotoBackdrop
+        scrim={student ? 'app' : 'login'}
+        onSlideChange={!student ? setSlideIndex : undefined}
       />
 
-      <main className="no-print mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-        {syncError && (
-          <div className="mb-5 flex items-center gap-2 rounded-2xl border border-[#C69214] bg-[#09090B]/90 px-4 py-3 text-xs font-semibold text-[#FAF9F6] backdrop-blur-md">
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#C69214]" />
-            <span>{syncError}</span>
-          </div>
-        )}
-
-        {activeTab === 'feed' && (
-          <FeedTab
-            student={activeStudent}
-            totalMinutes={totalMinutes}
+      {!student ? (
+        <AuthGate slideIndex={slideIndex} onAuthenticated={handleAuthenticated} />
+      ) : loadingPortal && !portalData ? (
+        <main className="relative flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center text-[#FAF9F6]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#C69214]" />
+          <p className="text-xs font-bold tracking-wider uppercase">Loading PLS CLEP…</p>
+        </main>
+      ) : (
+        <div className="min-h-screen bg-transparent pb-24 md:pb-12">
+          <StudentHeader
+            student={activeStudent!}
             totalHours={totalHours}
-            ownLogCount={ownLogs.length}
-            feed={feedPosts}
-            programImpact={programImpact}
-            highlightedPostId={highlightedPostId}
-            prefill={shiftPrefill}
-            onClearPrefill={() => setShiftPrefill(null)}
-            onOpenDtr={() => setDtrOpen(true)}
-            onFeedChange={handleFeedChange}
-            onLogCreated={(created, shiftId) => void handleLogCreated(created, shiftId)}
-            onCompletionProofSaved={handleCompletionProofSaved}
-            onInspectPhoto={setLightboxImage}
-            onToast={showToast}
+            activeTab={activeTab}
+            dutyStartIso={dutyStartIso}
+            onStartDuty={handleStartDuty}
+            onEndDutyAndLog={handleEndDutyAndLog}
+            onChangeTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onRefresh={() => void hydratePortal(activeStudent!.id, true)}
+            refreshing={refreshing}
+            onSignOut={handleSignOut}
           />
-        )}
 
-        {activeTab === 'hours' && (
-          <MyHoursTab
-            student={activeStudent}
+          <main className="no-print mx-auto max-w-4xl px-4 pt-5 sm:px-6">
+            {syncError && (
+              <div className="mb-4 flex items-center gap-2 rounded-2xl border border-[#C69214] bg-[#09090B]/95 px-4 py-2.5 text-xs font-semibold text-[#FAF9F6]">
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#C69214]" />
+                <span>{syncError}</span>
+              </div>
+            )}
+
+            {activeTab === 'feed' && (
+              <FeedTab
+                student={activeStudent!}
+                totalMinutes={totalMinutes}
+                totalHours={totalHours}
+                ownLogCount={ownLogs.length}
+                feed={feedPosts}
+                programImpact={programImpact}
+                highlightedPostId={highlightedPostId}
+                prefill={shiftPrefill}
+                onClearPrefill={() => setShiftPrefill(null)}
+                onOpenDtr={() => setDtrOpen(true)}
+                onFeedChange={handleFeedChange}
+                onLogCreated={(created, shiftId) => void handleLogCreated(created, shiftId)}
+                onCompletionProofSaved={handleCompletionProofSaved}
+                onInspectPhoto={setLightboxImage}
+                onToast={showToast}
+              />
+            )}
+
+            {activeTab === 'hours' && (
+              <MyHoursTab
+                student={activeStudent!}
+                logs={ownLogs}
+                totalMinutes={totalMinutes}
+                totalHours={totalHours}
+                onOpenDtr={() => setDtrOpen(true)}
+                onJumpToComposer={() => {
+                  setShiftPrefill({
+                    date: '',
+                    timeIn: '8:00 AM',
+                    timeOut: '12:00 PM',
+                    placeName: '',
+                    placeAddress: '',
+                    activity: '',
+                  });
+                  setActiveTab('feed');
+                }}
+                onDeleteLog={handleDeleteOwnLog}
+                onInspectPhoto={setLightboxImage}
+              />
+            )}
+
+            {activeTab === 'schedule' && (
+              <CalendarTab
+                student={activeStudent!}
+                shifts={plannedShifts}
+                ownLogs={ownLogs}
+                onShiftsChange={handleShiftsChange}
+                onLogShiftPrefill={handleLogShiftPrefill}
+                onToast={showToast}
+              />
+            )}
+
+            <footer className="mt-12 flex items-center justify-between border-t border-[#FAF9F6]/15 pt-4 text-[11px] text-[#FAF9F6]/55">
+              <span>PLS CLEP · IBP NCLA</span>
+              <span className="tabular-nums">Asia/Manila</span>
+            </footer>
+          </main>
+
+          <OfficialDtrModal
+            open={dtrOpen}
+            student={activeStudent!}
             logs={ownLogs}
             totalMinutes={totalMinutes}
             totalHours={totalHours}
-            onOpenDtr={() => setDtrOpen(true)}
-            onJumpToComposer={() => {
-              setShiftPrefill({
-                date: '',
-                timeIn: '8:00 AM',
-                timeOut: '12:00 PM',
-                placeName: '',
-                placeAddress: '',
-                activity: '',
-              });
-              setActiveTab('feed');
-            }}
-            onDeleteLog={handleDeleteOwnLog}
-            onInspectPhoto={setLightboxImage}
+            onClose={() => setDtrOpen(false)}
           />
-        )}
 
-        {activeTab === 'schedule' && (
-          <CalendarTab
-            student={activeStudent}
-            shifts={plannedShifts}
-            ownLogs={ownLogs}
-            onShiftsChange={handleShiftsChange}
-            onLogShiftPrefill={handleLogShiftPrefill}
-            onToast={showToast}
-          />
-        )}
+          <PhotoLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
 
-        <footer className="mt-14 border-t border-[#FAF9F6]/15 pt-5 text-center text-xs text-[#FAF9F6]/65 sm:flex sm:items-center sm:justify-between sm:text-left">
-          <p>
-            Philippine Law School (PLS) CLEP · IBP Lawyer of the Day Initiative (LODI) — 60-Hour
-            Ledger
-          </p>
-          <p className="tabular-nums mt-1 sm:mt-0">Asia/Manila (UTC+08:00)</p>
-        </footer>
-      </main>
-
-      <OfficialDtrModal
-        open={dtrOpen}
-        student={activeStudent}
-        logs={ownLogs}
-        totalMinutes={totalMinutes}
-        totalHours={totalHours}
-        onClose={() => setDtrOpen(false)}
-      />
-
-      <PhotoLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
-
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="no-print fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-full border border-[#C69214]/60 bg-[#09090B]/95 px-4 py-2.5 text-xs font-bold text-[#FAF9F6] shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C69214]" />
-          <span>{toast}</span>
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="no-print fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-full border border-[#C69214]/60 bg-[#09090B]/95 px-4 py-2 text-xs font-bold text-[#FAF9F6] shadow-2xl md:right-5 md:bottom-5"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C69214]" />
+              <span>{toast}</span>
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   );
 }

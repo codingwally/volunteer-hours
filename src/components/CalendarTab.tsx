@@ -1,5 +1,4 @@
 import { type FormEvent, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Calendar as CalendarIcon,
@@ -199,35 +198,21 @@ export function CalendarTab({
   const selectedDayLogs = logsByDate.get(selectedDayIso) ?? [];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-      className="space-y-6"
-    >
-      {/* Header over full-screen video */}
+    <div className="space-y-4">
+      {/* Compact Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="text-[#FAF9F6]">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
-            Philippine Law School · Monthly Planner
-          </p>
-          <h1 className="display-tight mt-1 text-2xl font-extrabold text-[#FAF9F6] sm:text-3xl">
-            CLEP Schedule
-          </h1>
-          <p className="mt-0.5 text-xs text-[#FAF9F6]/70 sm:text-sm">
-            Plan upcoming legal aid duties and tap{' '}
-            <strong className="text-[#C69214]">Log This Shift</strong> to pre-fill your Feed post in
-            one tap.
-          </p>
+          <h1 className="display-tight text-2xl font-extrabold text-[#FAF9F6]">Schedule</h1>
+          <p className="text-xs text-[#FAF9F6]/65">Plan shifts · Tap Log Shift to pre-fill</p>
         </div>
 
         <button
           type="button"
           onClick={() => openModalForDate(selectedDayIso)}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#C69214] px-5 py-2.5 text-xs font-extrabold text-[#09090B] shadow-md transition hover:bg-[#B38311]"
+          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#C69214] px-4 py-2 text-xs font-extrabold text-[#09090B] transition hover:bg-[#B38311]"
         >
           <Plus className="h-4 w-4" />
-          Schedule Shift
+          Add Shift
         </button>
       </div>
 
@@ -398,7 +383,7 @@ export function CalendarTab({
                       onClick={() => triggerLogPrefill(shift)}
                       className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#C69214] px-3 py-2 text-xs font-extrabold text-[#09090B] transition hover:bg-[#B38311]"
                     >
-                      Log This Shift
+                      Log Shift
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -429,22 +414,16 @@ export function CalendarTab({
 
       {/* Upcoming Shifts List */}
       <section className="ot-card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-[#09090B]/8 px-5 py-4 sm:px-6">
-          <div>
-            <h2 className="text-base font-extrabold text-[#09090B]">Upcoming Shifts</h2>
-            <p className="text-xs text-[#09090B]/55">
-              Tap &ldquo;Log This Shift&rdquo; on any shift to open the pre-filled Feed composer
-            </p>
-          </div>
-          <span className="tabular-nums rounded-full bg-[#FAF9F6] px-3 py-1 text-xs font-bold text-[#09090B] ring-1 ring-[#09090B]/10">
-            {upcomingShifts.length} {upcomingShifts.length === 1 ? 'Shift' : 'Shifts'}
+        <div className="flex items-center justify-between gap-3 border-b border-[#09090B]/8 px-5 py-3.5">
+          <h2 className="text-sm font-extrabold text-[#09090B]">Upcoming Shifts</h2>
+          <span className="tabular-nums rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#09090B] ring-1 ring-[#09090B]/10">
+            {upcomingShifts.length}
           </span>
         </div>
 
         {upcomingShifts.length === 0 ? (
-          <div className="px-6 py-10 text-center text-xs text-[#09090B]/55">
-            No upcoming shifts yet. Click <strong>Schedule Shift</strong> to plan your next PLS
-            Legal Aid Clinic, IBP NCLA, Pasay/Manila court, or PAO duty.
+          <div className="px-6 py-8 text-center text-xs text-[#09090B]/55">
+            No upcoming shifts.
           </div>
         ) : (
           <div className="divide-y divide-[#09090B]/8">
@@ -476,7 +455,7 @@ export function CalendarTab({
                     onClick={() => triggerLogPrefill(shift)}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#C69214] px-4 py-2 text-xs font-extrabold text-[#09090B] transition hover:bg-[#B38311]"
                   >
-                    Log This Shift
+                    Log Shift
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                   <button
@@ -618,6 +597,6 @@ export function CalendarTab({
           </div>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }
