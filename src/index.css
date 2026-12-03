@@ -1,125 +1,149 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
 
-  --color-canvas: #f6f7fb;
-  --color-surface: #ffffff;
-  --color-border-subtle: #e6e9ef;
-  --color-ink: #323338;
-  --color-ink-muted: #676879;
-
-  --color-brand-blue: #0073ea;
-  --color-brand-blue-hover: #0060b9;
-  --color-status-green: #00c875;
-  --color-status-amber: #fdab3d;
-  --color-status-red: #e2445c;
-  --color-status-purple: #a25ddc;
+  --color-ink: #0b1120;
+  --color-alabaster: #faf9f6;
+  --color-gold: #c69214;
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: var(--color-canvas);
+    background-color: #0b1120;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: var(--color-canvas);
+    color: #0b1120;
+    background-color: #0b1120;
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-}
-
-.mono-num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+.font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: -0.01em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.monday-card {
-  background-color: #ffffff;
-  border: 1px solid #e6e9ef;
+/* Strict 3-color elevated frosted Warm Alabaster card */
+.pls-card {
+  background-color: rgba(250, 249, 246, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(11, 17, 32, 0.1);
   border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow:
+    0 18px 42px -24px rgba(11, 17, 32, 0.65),
+    0 2px 6px rgba(11, 17, 32, 0.08);
 }
 
-.monday-card-hover {
+.pls-card-hover {
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 160ms ease;
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.monday-card-hover:hover {
+.pls-card-hover:hover {
   transform: translateY(-1px);
-  border-color: #d0d4e4;
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+  border-color: rgba(198, 146, 20, 0.45);
+  box-shadow:
+    0 22px 46px -22px rgba(11, 17, 32, 0.72),
+    0 4px 12px rgba(198, 146, 20, 0.12);
 }
 
-.monday-input {
+/* Form controls on Warm Alabaster cards */
+.pls-input {
   width: 100%;
-  background-color: #ffffff;
-  border: 1.5px solid #d0d4e4;
+  background-color: #faf9f6;
+  border: 1px solid rgba(11, 17, 32, 0.18);
   border-radius: 10px;
-  color: #323338;
+  color: #0b1120;
   transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease,
-    background-color 140ms ease;
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
 }
 
-.monday-input:hover {
-  border-color: #a9afc4;
+.pls-input::placeholder {
+  color: rgba(11, 17, 32, 0.42);
 }
 
-.monday-input:focus {
+.pls-input:hover {
+  border-color: rgba(11, 17, 32, 0.34);
+}
+
+.pls-input:focus {
   outline: none;
-  border-color: #0073ea;
-  box-shadow: 0 0 0 3px rgba(0, 115, 234, 0.14);
+  background-color: #ffffff;
+  border-color: #c69214;
+  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.2);
 }
 
-.monday-select {
+.pls-select {
   appearance: none;
-  background-color: #ffffff;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23676879' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-color: #faf9f6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230B1120' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 0.6rem center;
-  background-size: 1rem;
-  border: 1.5px solid #d0d4e4;
+  background-position: right 0.65rem center;
+  background-size: 0.95rem;
+  border: 1px solid rgba(11, 17, 32, 0.18);
   border-radius: 10px;
-  color: #323338;
-  padding-right: 2rem;
+  color: #0b1120;
+  padding-right: 2.1rem;
   transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
 }
 
-.monday-select:hover {
-  border-color: #a9afc4;
+.pls-select:hover {
+  border-color: rgba(11, 17, 32, 0.34);
 }
 
-.monday-select:focus {
+.pls-select:focus {
   outline: none;
-  border-color: #0073ea;
-  box-shadow: 0 0 0 3px rgba(0, 115, 234, 0.14);
+  background-color: #ffffff;
+  border-color: #c69214;
+  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.2);
 }
 
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Smooth Midnight Ink ambient fallback animation (when offline or low-power) */
+@keyframes ambientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.ambient-ink-fallback {
+  background: radial-gradient(circle at 18% 22%, rgba(198, 146, 20, 0.14), transparent 48%),
+    radial-gradient(circle at 82% 76%, rgba(198, 146, 20, 0.1), transparent 52%),
+    linear-gradient(125deg, #0b1120 0%, #121b31 50%, #0b1120 100%);
+  background-size: 180% 180%;
+  animation: ambientShift 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-ink-fallback {
+    animation: none;
+  }
 }
 
 @keyframes fadeSlideUp {
@@ -135,17 +159,4 @@
 
 .animate-fade-up {
   animation: fadeSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes pulseSoft {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(0, 200, 117, 0.25);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(0, 200, 117, 0);
-  }
-}
-
-.unlock-pulse {
-  animation: pulseSoft 2.4s ease-in-out infinite;
 }

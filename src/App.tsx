@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { AdminMonitorPortal } from './components/AdminMonitorPortal';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { AuthGate } from './components/AuthGate';
+import { CalendarTab } from './components/CalendarTab';
 import { CohortFeedTab } from './components/CohortFeedTab';
 import { DashboardTab } from './components/DashboardTab';
 import { LogHoursTab } from './components/LogHoursTab';
 import { PhotoLightbox, type LightboxImage } from './components/PhotoLightbox';
-import { ShiftPlannerTab } from './components/ShiftPlannerTab';
 import { StudentHeader } from './components/StudentHeader';
 import {
   deleteOwnClepLog,
@@ -57,7 +58,7 @@ function writeStoredStudent(student: StudentProfile | null): void {
 }
 
 export default function App() {
-  // Exclusive unlisted route for clinic monitoring — zero links/hints in student UI
+  // Exclusive unlisted route for PLS CLEP monitoring — zero links/hints in student UI
   if (isAdminMonitorRoute()) {
     return <AdminMonitorPortal />;
   }
@@ -87,35 +88,32 @@ function StudentWorkspace() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const hydratePortal = useCallback(
-    async (studentId: string, silent = false) => {
-      if (silent) {
-        setRefreshing(true);
+  const hydratePortal = useCallback(async (studentId: string, silent = false) => {
+    if (silent) {
+      setRefreshing(true);
+    } else {
+      setLoadingPortal(true);
+    }
+    setSyncError(null);
+    try {
+      const data = await fetchStudentPortalData(studentId);
+      setPortalData(data);
+      setStudent(data.student);
+      writeStoredStudent(data.student);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to sync CLEP records.';
+      if (/not found/i.test(msg)) {
+        writeStoredStudent(null);
+        setStudent(null);
+        setPortalData(null);
       } else {
-        setLoadingPortal(true);
+        setSyncError(msg);
       }
-      setSyncError(null);
-      try {
-        const data = await fetchStudentPortalData(studentId);
-        setPortalData(data);
-        setStudent(data.student);
-        writeStoredStudent(data.student);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to sync CLEP records.';
-        if (/not found/i.test(msg)) {
-          writeStoredStudent(null);
-          setStudent(null);
-          setPortalData(null);
-        } else {
-          setSyncError(msg);
-        }
-      } finally {
-        setLoadingPortal(false);
-        setRefreshing(false);
-      }
-    },
-    [],
-  );
+    } finally {
+      setLoadingPortal(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!student) return;
@@ -126,7 +124,7 @@ function StudentWorkspace() {
     writeStoredStudent(authenticatedStudent);
     setStudent(authenticatedStudent);
     setActiveTab('dashboard');
-    showToast(`Welcome, ${authenticatedStudent.full_name}!`);
+    showToast(`Welcome, ${authenticatedStudent.full_name}.`);
     void hydratePortal(authenticatedStudent.id, false);
   };
 
@@ -172,13 +170,13 @@ function StudentWorkspace() {
 
     if (completedShiftId && student) {
       void movePlannedShiftStage(student.id, completedShiftId, 'completed').catch(() => {
-        // Shift stage may already be completed
+        // Shift may already be marked completed
       });
     }
 
     setActiveTab('dashboard');
     showToast(
-      `+${Number(created.exact_hours).toFixed(2)} hrs credited immediately to your 60-hour total!`,
+      `+${Number(created.exact_hours).toFixed(2)} hrs credited immediately to your 60-hour total.`,
     );
     if (student) {
       void hydratePortal(student.id, true);
@@ -218,9 +216,10 @@ function StudentWorkspace() {
 
   if (loadingPortal && !portalData) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F6F7FB] p-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#0073EA]" />
-        <p className="text-sm font-bold text-[#323338]">Loading your CLEP 60-hour workspace…</p>
+      <main className="relative flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center text-[#FAF9F6]">
+        <AmbientBackdrop />
+        <Loader2 className="h-8 w-8 animate-spin text-[#C69214]" />
+        <p className="text-sm font-bold">Loading Philippine Law School CLEP workspace…</p>
       </main>
     );
   }
@@ -233,7 +232,9 @@ function StudentWorkspace() {
   const totalHours = portalData?.total_hours ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#F6F7FB] pb-24 md:pb-12">
+    <div className="relative min-h-screen pb-24 md:pb-12">
+      <AmbientBackdrop />
+
       <StudentHeader
         student={activeStudent}
         totalHours={totalHours}
@@ -249,8 +250,8 @@ function StudentWorkspace() {
 
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
         {syncError && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#E2445C]/30 bg-[#FDECEF] px-4 py-3 text-xs font-semibold text-[#B81D38]">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#C69214] bg-[#0B1120]/90 px-4 py-3 text-xs font-semibold text-[#FAF9F6]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#C69214]" />
             <span>{syncError}</span>
           </div>
         )}
@@ -282,8 +283,8 @@ function StudentWorkspace() {
           />
         )}
 
-        {activeTab === 'planner' && (
-          <ShiftPlannerTab
+        {activeTab === 'calendar' && (
+          <CalendarTab
             student={activeStudent}
             shifts={plannedShifts}
             ownLogs={ownLogs}
@@ -304,9 +305,11 @@ function StudentWorkspace() {
           />
         )}
 
-        <footer className="mt-12 border-t border-[#E6E9EF] pt-5 text-center text-xs text-[#8D90A1] sm:flex sm:items-center sm:justify-between sm:text-left">
-          <p>CLEP Volunteer Hours Tracker · Clinical Legal Education Program (60-Hour Target)</p>
-          <p className="mono-num mt-1 sm:mt-0">Asia/Manila (UTC+08:00)</p>
+        <footer className="mt-12 border-t border-[#FAF9F6]/12 pt-5 text-center text-xs text-[#FAF9F6]/55 sm:flex sm:items-center sm:justify-between sm:text-left">
+          <p>
+            Philippine Law School (PLS) · Clinical Legal Education Program (CLEP) — 60-Hour Ledger
+          </p>
+          <p className="tabular-nums mt-1 sm:mt-0">Asia/Manila (UTC+08:00)</p>
         </footer>
       </main>
 
@@ -316,9 +319,9 @@ function StudentWorkspace() {
         <div
           role="status"
           aria-live="polite"
-          className="animate-fade-up fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-xl bg-[#323338] px-4 py-3 text-xs font-bold text-white shadow-xl md:right-5 md:bottom-5"
+          className="animate-fade-up fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-xl border border-[#C69214]/60 bg-[#0B1120] px-4 py-3 text-xs font-bold text-[#FAF9F6] shadow-2xl md:right-5 md:bottom-5"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00C875]" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C69214]" />
           <span>{toast}</span>
         </div>
       )}

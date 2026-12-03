@@ -6,9 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Loader2,
-  Sparkles,
   Trash2,
-  Zap,
 } from 'lucide-react';
 import { createClepLog, uploadClepPhoto } from '../lib/api';
 import {
@@ -104,7 +102,7 @@ export function LogHoursTab({
       return;
     }
     if (placeName.trim().length < 2 || placeAddress.trim().length < 2) {
-      setError('Please select or enter both the CLEP site name and address.');
+      setError('Please select or enter both the legal aid site name and address.');
       return;
     }
     if (activity.trim().length < 3) {
@@ -114,7 +112,6 @@ export function LogHoursTab({
 
     setSubmitting(true);
     try {
-      // Run client telemetry (3s timeout) and optional photo upload in parallel
       const [telemetry, photoUrl] = await Promise.all([
         captureClientTelemetry(3000),
         photo ? uploadClepPhoto(student.id, photo.blob, photo.filename) : Promise.resolve(null),
@@ -135,7 +132,6 @@ export function LogHoursTab({
       });
 
       const shiftId = prefill?.shiftId;
-      // Reset form cleanly for the next log
       setClepDate(getManilaTodayIso());
       setTimeIn(DEFAULT_TIME_IN);
       setTimeOut(DEFAULT_TIME_OUT);
@@ -154,58 +150,55 @@ export function LogHoursTab({
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 animate-fade-up">
-      <div>
-        <p className="text-xs font-bold tracking-wide text-[#00A35F] uppercase">
-          Ultra-Fast Mobile Entry
+      <div className="text-[#FAF9F6]">
+        <p className="text-[11px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
+          Exact-Minute Entry
         </p>
-        <h1 className="font-display mt-0.5 text-2xl font-extrabold text-[#323338]">
+        <h1 className="font-editorial mt-1 text-2xl font-bold sm:text-3xl">
           Log CLEP Volunteer Hours
         </h1>
-        <p className="mt-0.5 text-sm text-[#676879]">
-          Exact minute-level time dropdowns · Credits automatically to your 60-hour total
+        <p className="mt-1 text-xs text-[#FAF9F6]/70 sm:text-sm">
+          Philippine Law School (PLS) · Credits immediately toward your 60-hour total
         </p>
       </div>
 
       {prefill && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FDAB3D]/40 bg-[#FFF8EB] px-4 py-3 text-xs text-[#8A5300]">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 shrink-0 text-[#D9820B]" />
-            <span>
-              <strong>Pre-filled from Shift Planner:</strong> review exact Time In/Out, add an
-              optional photo, and tap Submit!
-            </span>
-          </div>
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#C69214] bg-[#0B1120]/85 px-4 py-3 text-xs text-[#FAF9F6] backdrop-blur-sm">
+          <span>
+            <strong className="text-[#C69214]">Pre-filled from CLEP Calendar:</strong> confirm your
+            exact Time In and Time Out below, attach an optional photo, and submit.
+          </span>
           <button
             type="button"
             onClick={onClearPrefill}
-            className="shrink-0 font-bold underline hover:text-[#323338]"
+            className="shrink-0 font-bold text-[#C69214] underline"
           >
-            Dismiss
+            Clear
           </button>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="monday-card space-y-5 p-5 sm:p-6">
+      <form onSubmit={handleSubmit} className="pls-card space-y-5 p-5 sm:p-6">
         {/* Date Picker */}
         <div>
           <label
             htmlFor="clep-date"
-            className="mb-1.5 flex items-center justify-between text-xs font-bold tracking-wide text-[#323338] uppercase"
+            className="mb-1.5 flex items-center justify-between text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase"
           >
             <span>CLEP Duty Date</span>
-            <span className="text-[11px] font-medium normal-case text-[#676879]">
+            <span className="font-medium normal-case tracking-normal text-[#0B1120]/55">
               Asia/Manila (PHT)
             </span>
           </label>
           <div className="relative">
-            <Calendar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#0073EA]" />
+            <Calendar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#C69214]" />
             <input
               id="clep-date"
               type="date"
               required
               value={clepDate}
               onChange={(e) => setClepDate(e.target.value)}
-              className="monday-input mono-num min-h-[46px] py-2.5 pr-3.5 pl-10 text-sm font-semibold"
+              className="pls-input tabular-nums min-h-[46px] py-2.5 pr-3.5 pl-10 text-sm font-bold"
             />
           </div>
         </div>
@@ -216,14 +209,12 @@ export function LogHoursTab({
             <ExactTimePicker
               idPrefix="time-in"
               label="Time In"
-              accentColor="#0073EA"
               value={timeIn}
               onChange={setTimeIn}
             />
             <ExactTimePicker
               idPrefix="time-out"
               label="Time Out"
-              accentColor="#00C875"
               value={timeOut}
               onChange={setTimeOut}
             />
@@ -232,14 +223,14 @@ export function LogHoursTab({
           {/* Real-Time Auto-Calculated Exact Duration Pill */}
           <div
             data-testid="exact-duration-preview"
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 ${
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 ${
               duration.valid
-                ? 'border border-[#00C875]/35 bg-[#E9FBF3] text-[#006B3E]'
-                : 'border border-[#E2445C]/35 bg-[#FDECEF] text-[#B81D38]'
+                ? 'border-[#C69214]/45 bg-[#C69214]/12 text-[#0B1120]'
+                : 'border-[#0B1120] bg-[#0B1120] text-[#FAF9F6]'
             }`}
           >
-            <div className="flex items-center gap-2 text-xs font-bold">
-              <Clock className="h-4 w-4 shrink-0" />
+            <div className="tabular-nums flex items-center gap-2 text-xs font-bold">
+              <Clock className="h-4 w-4 shrink-0 text-[#C69214]" />
               {duration.valid ? (
                 <span>
                   {formatTimeParts(timeIn)} → {formatTimeParts(timeOut)}
@@ -250,9 +241,9 @@ export function LogHoursTab({
             </div>
 
             {duration.valid && (
-              <div className="mono-num flex items-center gap-2 text-sm font-extrabold">
+              <div className="tabular-nums flex items-center gap-2 text-sm font-extrabold">
                 <span>{duration.humanLabel}</span>
-                <span className="rounded-full bg-[#00C875] px-2.5 py-0.5 text-xs text-white">
+                <span className="rounded-full bg-[#0B1120] px-2.5 py-0.5 text-xs text-[#C69214]">
                   {formatHoursNumber(duration.exactHours)} hrs
                 </span>
               </div>
@@ -260,7 +251,7 @@ export function LogHoursTab({
           </div>
         </div>
 
-        {/* Place / Address Auto-Suggest */}
+        {/* Place / Address Auto-Suggest (PLS + Manila/Pasay Courts & Offices) */}
         <PlaceAutosuggest
           idPrefix="log"
           placeName={placeName}
@@ -273,7 +264,7 @@ export function LogHoursTab({
         <div>
           <label
             htmlFor="log-activity"
-            className="mb-1.5 block text-xs font-bold tracking-wide text-[#323338] uppercase"
+            className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase"
           >
             CLEP Legal Aid Activity
           </label>
@@ -283,8 +274,8 @@ export function LogHoursTab({
             rows={3}
             value={activity}
             onChange={(e) => setActivity(e.target.value)}
-            placeholder="Describe the legal aid work, court duty, client intake, or pleading drafted…"
-            className="monday-input px-3.5 py-2.5 text-sm leading-relaxed"
+            placeholder="Describe the legal aid service, court observation, client interview, or pleading drafted…"
+            className="pls-input px-3.5 py-2.5 text-sm leading-relaxed"
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {CLEP_ACTIVITY_CHIPS.map((chip) => (
@@ -296,7 +287,7 @@ export function LogHoursTab({
                     prev.trim() ? `${prev.trim()}; ${chip.toLowerCase()}` : chip,
                   )
                 }
-                className="rounded-full border border-[#E6E9EF] bg-[#FAFBFD] px-2.5 py-1 text-[11px] font-semibold text-[#676879] transition hover:border-[#0073EA]/40 hover:bg-[#E5F2FF] hover:text-[#0073EA]"
+                className="rounded-full border border-[#0B1120]/12 bg-[#0B1120]/[0.03] px-2.5 py-1 text-[11px] font-semibold text-[#0B1120]/75 transition hover:border-[#C69214] hover:bg-[#C69214]/15 hover:text-[#0B1120]"
               >
                 + {chip}
               </button>
@@ -304,13 +295,13 @@ export function LogHoursTab({
           </div>
         </div>
 
-        {/* Optional Proof Photo Upload with Client-Side 1280px JPEG Compression */}
+        {/* Optional Auto-Compressed Proof Photo Upload */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-bold tracking-wide text-[#323338] uppercase">
+            <span className="text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase">
               Volunteer Proof Photo (Optional)
             </span>
-            <span className="text-[11px] text-[#676879]">Auto-compressed to 1280px JPEG</span>
+            <span className="text-[11px] text-[#0B1120]/55">Auto-compressed JPEG</span>
           </div>
 
           <input
@@ -326,41 +317,41 @@ export function LogHoursTab({
               type="button"
               disabled={compressing}
               onClick={() => photoInputRef.current?.click()}
-              className="flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[#D0D4E4] bg-[#FAFBFD] px-4 py-4 text-center transition hover:border-[#0073EA] hover:bg-[#F0F7FF]"
+              className="flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#0B1120]/25 bg-[#0B1120]/[0.025] px-4 py-4 text-center transition hover:border-[#C69214] hover:bg-[#C69214]/8"
             >
               {compressing ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin text-[#0073EA]" />
-                  <span className="text-xs font-bold text-[#0073EA]">Compressing photo…</span>
+                  <Loader2 className="h-5 w-5 animate-spin text-[#C69214]" />
+                  <span className="text-xs font-bold text-[#0B1120]">Compressing photo…</span>
                 </>
               ) : (
                 <>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5F2FF] text-[#0073EA]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1120] text-[#C69214]">
                     <Camera className="h-5 w-5" />
                   </span>
-                  <span className="text-sm font-bold text-[#323338]">
-                    Tap to Take Photo or Pick from Gallery
+                  <span className="text-sm font-bold text-[#0B1120]">
+                    Take Photo or Choose from Gallery
                   </span>
-                  <span className="text-xs text-[#676879]">
-                    Clinic logbook, court appearance snapshot, or desk photo
+                  <span className="text-xs text-[#0B1120]/55">
+                    Clinic logbook, court appearance, or legal aid desk proof
                   </span>
                 </>
               )}
             </button>
           ) : (
-            <div className="flex items-center gap-3 rounded-xl border border-[#00C875]/40 bg-[#F3FCF7] p-3">
+            <div className="flex items-center gap-3 rounded-xl border border-[#C69214]/50 bg-[#C69214]/10 p-3">
               <img
                 src={photo.previewDataUrl}
                 alt="Compressed volunteer proof preview"
-                className="h-16 w-16 shrink-0 rounded-xl object-cover shadow-sm"
+                className="h-16 w-16 shrink-0 rounded-lg object-cover"
               />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 text-xs font-bold text-[#008A50]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                <p className="flex items-center gap-1 text-xs font-bold text-[#0B1120]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#C69214]" />
                   Ready to upload
                 </p>
-                <p className="truncate text-xs font-medium text-[#323338]">{photo.filename}</p>
-                <p className="mono-num text-[11px] text-[#676879]">
+                <p className="truncate text-xs font-medium text-[#0B1120]/80">{photo.filename}</p>
+                <p className="tabular-nums text-[11px] text-[#0B1120]/60">
                   {formatBytes(photo.originalBytes)} → {formatBytes(photo.compressedBytes)}
                 </p>
               </div>
@@ -368,7 +359,7 @@ export function LogHoursTab({
                 type="button"
                 onClick={() => setPhoto(null)}
                 aria-label="Remove attached photo"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#E2445C] shadow-xs hover:bg-[#FDECEF]"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0B1120]/15 bg-[#FAF9F6] text-[#0B1120] hover:bg-[#0B1120] hover:text-[#FAF9F6]"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -377,8 +368,8 @@ export function LogHoursTab({
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-[#E2445C]/30 bg-[#FDECEF] px-3.5 py-2.5 text-xs font-semibold text-[#B81D38]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-[#C69214] bg-[#0B1120] px-3.5 py-2.5 text-xs font-semibold text-[#FAF9F6]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C69214]" />
             <span>{error}</span>
           </div>
         )}
@@ -386,7 +377,7 @@ export function LogHoursTab({
         <button
           type="submit"
           disabled={submitting || !duration.valid}
-          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#00C875] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#00AF66] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#C69214] px-5 py-3 text-sm font-extrabold text-[#0B1120] shadow-sm transition hover:bg-[#B38311] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
             <>
@@ -395,8 +386,9 @@ export function LogHoursTab({
             </>
           ) : (
             <>
-              <Zap className="h-4 w-4" />
-              Submit &amp; Credit {duration.valid ? `${formatHoursNumber(duration.exactHours)} hrs` : 'Hours'}
+              <CheckCircle2 className="h-4 w-4" />
+              Submit &amp; Credit{' '}
+              {duration.valid ? `${formatHoursNumber(duration.exactHours)} hrs` : 'Hours'}
             </>
           )}
         </button>

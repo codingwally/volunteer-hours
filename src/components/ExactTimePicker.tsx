@@ -5,7 +5,6 @@ import type { TimeParts, TimePeriod } from '../types';
 interface ExactTimePickerProps {
   idPrefix: string;
   label: string;
-  accentColor?: string;
   value: TimeParts;
   onChange: (next: TimeParts) => void;
 }
@@ -13,27 +12,25 @@ interface ExactTimePickerProps {
 export function ExactTimePicker({
   idPrefix,
   label,
-  accentColor = '#0073EA',
   value,
   onChange,
 }: ExactTimePickerProps) {
   return (
-    <div className="rounded-xl border border-[#E6E9EF] bg-[#FAFBFD] p-3.5">
+    <div className="rounded-xl border border-[#0B1120]/10 bg-[#0B1120]/[0.03] p-3.5">
       <div className="mb-2.5 flex items-center gap-2">
-        <span
-          className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-white"
-          style={{ backgroundColor: accentColor }}
-        >
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#0B1120] text-[#C69214]">
           <Clock className="h-3.5 w-3.5" />
         </span>
-        <span className="text-xs font-bold tracking-wide text-[#323338] uppercase">{label}</span>
+        <span className="text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase">
+          {label}
+        </span>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <div>
           <label
             htmlFor={`${idPrefix}-hour`}
-            className="mb-1 block text-[11px] font-medium text-[#676879]"
+            className="mb-1 block text-[11px] font-semibold text-[#0B1120]/60"
           >
             Hour
           </label>
@@ -42,7 +39,7 @@ export function ExactTimePicker({
             aria-label={`${label} Hour`}
             value={value.hour}
             onChange={(e) => onChange({ ...value, hour: Number(e.target.value) })}
-            className="monday-select mono-num min-h-[44px] w-full px-3 text-sm font-semibold"
+            className="pls-select tabular-nums min-h-[44px] w-full px-3 text-sm font-bold"
           >
             {HOURS_12.map((hr) => (
               <option key={hr} value={hr}>
@@ -55,16 +52,16 @@ export function ExactTimePicker({
         <div>
           <label
             htmlFor={`${idPrefix}-minute`}
-            className="mb-1 block text-[11px] font-medium text-[#676879]"
+            className="mb-1 block text-[11px] font-semibold text-[#0B1120]/60"
           >
-            Exact Min
+            Minute
           </label>
           <select
             id={`${idPrefix}-minute`}
             aria-label={`${label} Minute`}
             value={value.minute}
             onChange={(e) => onChange({ ...value, minute: Number(e.target.value) })}
-            className="monday-select mono-num min-h-[44px] w-full px-3 text-sm font-semibold"
+            className="pls-select tabular-nums min-h-[44px] w-full px-3 text-sm font-bold"
           >
             {MINUTES_60.map((min) => (
               <option key={min} value={min}>
@@ -77,7 +74,7 @@ export function ExactTimePicker({
         <div>
           <label
             htmlFor={`${idPrefix}-period`}
-            className="mb-1 block text-[11px] font-medium text-[#676879]"
+            className="mb-1 block text-[11px] font-semibold text-[#0B1120]/60"
           >
             AM / PM
           </label>
@@ -86,7 +83,7 @@ export function ExactTimePicker({
             aria-label={`${label} AM or PM`}
             value={value.period}
             onChange={(e) => onChange({ ...value, period: e.target.value as TimePeriod })}
-            className="monday-select min-h-[44px] w-full px-3 text-sm font-bold"
+            className="pls-select min-h-[44px] w-full px-3 text-sm font-bold"
           >
             {PERIODS.map((period) => (
               <option key={period} value={period}>

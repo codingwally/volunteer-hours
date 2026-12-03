@@ -1,7 +1,7 @@
 export const CLEP_TARGET_HOURS = 60;
 export const CLEP_TARGET_MINUTES = 60 * 60; // 3600 exact minutes
 
-export type StudentTab = 'dashboard' | 'log' | 'planner' | 'feed';
+export type StudentTab = 'dashboard' | 'log' | 'calendar' | 'feed';
 
 export type PlannedShiftStage = 'upcoming' | 'in_progress' | 'completed';
 

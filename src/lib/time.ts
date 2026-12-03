@@ -110,27 +110,9 @@ export function formatHoursNumber(hours: number): string {
   return Number(hours || 0).toFixed(2);
 }
 
-export function getAvatarColor(seed: string): string {
-  const palette = [
-    '#0073EA',
-    '#00C875',
-    '#A25DDC',
-    '#FDAB3D',
-    '#E2445C',
-    '#0086C0',
-    '#FF5AC4',
-    '#579BFC',
-  ];
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return palette[hash % palette.length];
-}
-
 export function getInitials(fullName: string): string {
   const words = fullName.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'CL';
+  if (words.length === 0) return 'PL';
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
 }

@@ -2,49 +2,54 @@ import type { ClepSitePreset } from '../types';
 
 export const CLEP_PRESET_SITES: readonly ClepSitePreset[] = [
   {
-    name: 'PamSU Legal Aid Clinic',
-    address: 'Pampanga State University Main Campus, Bacolor, Pampanga',
+    name: 'Philippine Law School (PLS) Legal Aid Clinic — Pasay City',
+    address: '2941 F.B. Harrison Street, Pasay City, Metro Manila',
     category: 'Law School Clinic',
   },
   {
-    name: 'RTC City of San Fernando Pampanga',
-    address: 'Hall of Justice, Capitol Compound, City of San Fernando, Pampanga',
-    category: 'Regional Trial Court',
+    name: 'Pasay City Hall of Justice (RTC / MTC)',
+    address: 'F.B. Harrison Street, Brgy. 76, Pasay City, Metro Manila',
+    category: 'Trial Court',
   },
   {
-    name: 'MTC San Fernando',
-    address: 'Hall of Justice, Capitol Compound, City of San Fernando, Pampanga',
-    category: 'Municipal Trial Court',
+    name: 'Manila Hall of Justice (RTC / MTC)',
+    address: 'Arroceros Street, Ermita, Manila, Metro Manila',
+    category: 'Trial Court',
   },
   {
-    name: 'Hall of Justice Capitol Compound',
-    address: 'Capitol Compound, Sto. Niño, City of San Fernando, Pampanga',
-    category: 'Judicial Complex',
+    name: "Public Attorney's Office (PAO) — Pasay District Office",
+    address: 'Hall of Justice, F.B. Harrison Street, Pasay City, Metro Manila',
+    category: 'PAO District',
   },
   {
-    name: 'PAO Pampanga District Office',
-    address: 'Hall of Justice Annex, Capitol Compound, City of San Fernando, Pampanga',
-    category: "Public Attorney's Office",
+    name: "Public Attorney's Office (PAO) — Manila District Office",
+    address: 'DOJ Agencies Building / Manila City Hall Annex, Ermita, Manila',
+    category: 'PAO District',
   },
   {
-    name: 'Office of the Provincial Prosecutor',
-    address: 'Capitol Compound, City of San Fernando, Pampanga',
+    name: 'Office of the City Prosecutor — Pasay City',
+    address: 'Hall of Justice, F.B. Harrison Street, Pasay City, Metro Manila',
     category: 'Prosecution Office',
   },
   {
-    name: 'Barangay Legal Aid Desk',
-    address: 'Barangay Hall Legal Aid Station, Pampanga',
-    category: 'Community Legal Aid',
+    name: 'Supreme Court / Court of Appeals — Ermita, Manila',
+    address: 'Padre Faura Street & Maria Orosa Street, Ermita, Manila',
+    category: 'Appellate Court',
+  },
+  {
+    name: 'Integrated Bar of the Philippines (IBP) — Pasay-Parañaque-Las Piñas-Muntinlupa Chapter',
+    address: 'Hall of Justice, F.B. Harrison Street, Pasay City, Metro Manila',
+    category: 'IBP Legal Aid',
   },
 ];
 
 export const CLEP_ACTIVITY_CHIPS: readonly string[] = [
   'Client intake interview & legal consultation',
-  'Drafted judicial affidavit & supporting pleading',
+  'Drafted judicial affidavit & pleading',
   'Court hearing observation & docket notes',
   'Legal research & case brief preparation',
   'Assisted walk-in indigent clients with documentation',
-  'Barangay legal literacy & notarization assistance',
+  'Legal clinic records & barangay outreach',
 ];
 
 export function filterClepSites(query: string): ClepSitePreset[] {
