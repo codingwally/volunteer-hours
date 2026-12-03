@@ -1,7 +1,7 @@
 export const CLEP_TARGET_HOURS = 60;
 export const CLEP_TARGET_MINUTES = 60 * 60; // 3600 exact minutes
 
-export type StudentTab = 'dashboard' | 'log' | 'calendar' | 'feed';
+export type StudentTab = 'feed' | 'hours' | 'schedule';
 
 export type PlannedShiftStage = 'upcoming' | 'in_progress' | 'completed';
 
@@ -55,11 +55,22 @@ export interface ClepLog {
   created_at: string;
 }
 
-export interface CohortFeedItem extends ClepLog {
+export interface FeedComment {
+  id: string;
+  log_id: string;
+  student_id: string;
+  full_name: string;
+  username: string;
+  body: string;
+  created_at: string;
+}
+
+export interface FeedPostItem extends ClepLog {
   full_name: string;
   username: string;
   reaction_count: number;
   reacted_by_me: boolean;
+  comments: FeedComment[];
 }
 
 export interface PlannedShift {
@@ -81,7 +92,7 @@ export interface StudentPortalData {
   total_hours: number;
   own_logs: ClepLog[];
   planned_shifts: PlannedShift[];
-  cohort_feed: CohortFeedItem[];
+  feed_posts: FeedPostItem[];
 }
 
 export interface PrefillShiftPayload {

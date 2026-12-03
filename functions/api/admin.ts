@@ -253,6 +253,7 @@ export const onRequestPost: PagesFunction<D1Env> = async ({ request, env }) => {
     const studentId = (body.student_id ?? '').trim();
     if (!studentId) return errorResponse('student_id is required.', 400);
     await db.batch([
+      db.prepare(`DELETE FROM log_comments WHERE student_id = ?`).bind(studentId),
       db.prepare(`DELETE FROM log_reactions WHERE student_id = ?`).bind(studentId),
       db.prepare(`DELETE FROM clep_logs WHERE student_id = ?`).bind(studentId),
       db.prepare(`DELETE FROM planned_shifts WHERE student_id = ?`).bind(studentId),

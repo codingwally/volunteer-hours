@@ -4,7 +4,12 @@ export const CLEP_PRESET_SITES: readonly ClepSitePreset[] = [
   {
     name: 'Philippine Law School (PLS) Legal Aid Clinic — Pasay City',
     address: '2941 F.B. Harrison Street, Pasay City, Metro Manila',
-    category: 'Law School Clinic',
+    category: 'PLS Clinic',
+  },
+  {
+    name: 'IBP National Center for Legal Aid (NCLA)',
+    address: 'IBP Building, 15 Doña Julia Vargas Ave, Ortigas Center, Pasig City',
+    category: 'IBP NCLA',
   },
   {
     name: 'Pasay City Hall of Justice (RTC / MTC)',
@@ -29,7 +34,7 @@ export const CLEP_PRESET_SITES: readonly ClepSitePreset[] = [
   {
     name: 'Office of the City Prosecutor — Pasay City',
     address: 'Hall of Justice, F.B. Harrison Street, Pasay City, Metro Manila',
-    category: 'Prosecution Office',
+    category: 'Prosecution',
   },
   {
     name: 'Supreme Court / Court of Appeals — Ermita, Manila',
@@ -39,7 +44,7 @@ export const CLEP_PRESET_SITES: readonly ClepSitePreset[] = [
   {
     name: 'Integrated Bar of the Philippines (IBP) — Pasay-Parañaque-Las Piñas-Muntinlupa Chapter',
     address: 'Hall of Justice, F.B. Harrison Street, Pasay City, Metro Manila',
-    category: 'IBP Legal Aid',
+    category: 'IBP Chapter',
   },
 ];
 
@@ -48,8 +53,8 @@ export const CLEP_ACTIVITY_CHIPS: readonly string[] = [
   'Drafted judicial affidavit & pleading',
   'Court hearing observation & docket notes',
   'Legal research & case brief preparation',
+  'IBP NCLA Lawyer of the Day (LODI) clinic assistance',
   'Assisted walk-in indigent clients with documentation',
-  'Legal clinic records & barangay outreach',
 ];
 
 export function filterClepSites(query: string): ClepSitePreset[] {

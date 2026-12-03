@@ -1,4 +1,5 @@
 import { type FormEvent, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Calendar as CalendarIcon,
@@ -90,7 +91,7 @@ export function CalendarTab({
     onShiftsChange(shifts.filter((s) => s.id !== shiftId));
     try {
       await deletePlannedShift(student.id, shiftId);
-      onToast('Scheduled shift removed from calendar.');
+      onToast('Scheduled shift removed.');
     } catch (err) {
       onShiftsChange(previous);
       onToast(err instanceof Error ? err.message : 'Could not delete shift.');
@@ -131,7 +132,7 @@ export function CalendarTab({
       setPlaceAddress('');
       setPlannedActivity('');
       setModalOpen(false);
-      onToast('CLEP shift added to your calendar.');
+      onToast('CLEP shift scheduled on your calendar.');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not create shift.');
     } finally {
@@ -184,8 +185,7 @@ export function CalendarTab({
   }, [ownLogs]);
 
   const upcomingShifts = useMemo(
-    () =>
-      [...shifts].sort((a, b) => a.shift_date.localeCompare(b.shift_date)),
+    () => [...shifts].sort((a, b) => a.shift_date.localeCompare(b.shift_date)),
     [shifts],
   );
 
@@ -199,38 +199,42 @@ export function CalendarTab({
   const selectedDayLogs = logsByDate.get(selectedDayIso) ?? [];
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+      className="space-y-6"
+    >
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="text-[#FAF9F6]">
+        <div>
           <p className="text-[11px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
-            Simple Monthly Planner
+            Philippine Law School · Monthly Planner
           </p>
-          <h1 className="font-editorial mt-1 text-2xl font-bold sm:text-3xl">
-            CLEP Legal Aid Calendar
+          <h1 className="display-tight mt-1 text-2xl font-extrabold text-[#09090B] sm:text-3xl">
+            CLEP Schedule
           </h1>
-          <p className="mt-1 text-xs text-[#FAF9F6]/70 sm:text-sm">
-            Schedule future clinic or court duties and tap{' '}
-            <strong className="text-[#C69214]">Log These Hours</strong> to pre-fill your log in one
-            tap.
+          <p className="mt-0.5 text-xs text-[#09090B]/55 sm:text-sm">
+            Plan upcoming legal aid duties and tap <strong>Log This Shift</strong> to pre-fill your
+            Feed post in one tap.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => openModalForDate(selectedDayIso)}
-          className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C69214] px-5 py-2.5 text-sm font-extrabold text-[#0B1120] shadow-md transition hover:bg-[#B38311]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09090B] px-5 py-2.5 text-xs font-extrabold text-[#FAF9F6] shadow-sm transition hover:bg-[#1A1A1F]"
         >
-          <Plus className="h-4 w-4" />
-          Add CLEP Shift
+          <Plus className="h-4 w-4 text-[#C69214]" />
+          Schedule Shift
         </button>
       </div>
 
-      {/* Monthly Calendar Grid + Selected Date Agenda */}
+      {/* Monthly Calendar + Day Agenda */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <section className="pls-card p-4 sm:p-6 lg:col-span-7">
+        <section className="ot-card p-4 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 className="font-editorial text-xl font-bold text-[#0B1120]">
+            <h2 className="font-editorial text-xl font-bold text-[#09090B]">
               {calendarData.monthLabel}
             </h2>
             <div className="flex items-center gap-1.5">
@@ -238,7 +242,7 @@ export function CalendarTab({
                 type="button"
                 onClick={() => stepMonth(-1)}
                 aria-label="Previous month"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0B1120]/12 text-[#0B1120] hover:bg-[#0B1120]/[0.06]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#09090B]/12 text-[#09090B] hover:bg-[#FAF9F6]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -249,7 +253,7 @@ export function CalendarTab({
                   setCalMonth(Number(todayIso.slice(5, 7)) - 1);
                   setSelectedDayIso(todayIso);
                 }}
-                className="rounded-xl border border-[#0B1120]/12 px-3 py-1.5 text-xs font-bold text-[#0B1120] hover:bg-[#0B1120]/[0.06]"
+                className="rounded-full border border-[#09090B]/12 px-3 py-1.5 text-xs font-bold text-[#09090B] hover:bg-[#FAF9F6]"
               >
                 Today
               </button>
@@ -257,14 +261,14 @@ export function CalendarTab({
                 type="button"
                 onClick={() => stepMonth(1)}
                 aria-label="Next month"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0B1120]/12 text-[#0B1120] hover:bg-[#0B1120]/[0.06]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#09090B]/12 text-[#09090B] hover:bg-[#FAF9F6]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#0B1120]/55">
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#09090B]/45">
             {WEEKDAYS.map((day) => (
               <div key={day} className="py-1.5">
                 {day}
@@ -275,12 +279,7 @@ export function CalendarTab({
           <div className="mt-1 grid grid-cols-7 gap-1.5">
             {calendarData.cells.map((cell, idx) => {
               if (!cell.iso || cell.dayNum === null) {
-                return (
-                  <div
-                    key={`empty-${idx}`}
-                    className="h-14 rounded-xl bg-[#0B1120]/[0.025] sm:h-18"
-                  />
-                );
+                return <div key={`empty-${idx}`} className="h-14 rounded-xl bg-[#FAF9F6] sm:h-16" />;
               }
               const dayShifts = shiftsByDate.get(cell.iso) ?? [];
               const dayLogs = logsByDate.get(cell.iso) ?? [];
@@ -292,17 +291,17 @@ export function CalendarTab({
                   key={cell.iso}
                   type="button"
                   onClick={() => setSelectedDayIso(cell.iso!)}
-                  className={`flex h-14 flex-col items-start justify-between rounded-xl border p-1.5 text-left transition sm:h-18 sm:p-2 ${
+                  className={`flex h-14 flex-col items-start justify-between rounded-xl border p-1.5 text-left transition sm:h-16 sm:p-2 ${
                     isSelected
-                      ? 'border-[#C69214] bg-[#0B1120] text-[#FAF9F6] shadow-xs'
+                      ? 'border-[#09090B] bg-[#09090B] text-[#FAF9F6]'
                       : isToday
-                        ? 'border-[#C69214] bg-[#C69214]/15 text-[#0B1120]'
-                        : 'border-[#0B1120]/10 bg-[#FAF9F6] text-[#0B1120] hover:border-[#C69214]/60'
+                        ? 'border-[#C69214] bg-[#C69214]/12 text-[#09090B]'
+                        : 'border-[#09090B]/8 bg-white text-[#09090B] hover:border-[#C69214]'
                   }`}
                 >
                   <span
                     className={`tabular-nums text-xs font-bold ${
-                      isSelected ? 'text-[#C69214]' : 'text-[#0B1120]'
+                      isSelected ? 'text-[#C69214]' : 'text-[#09090B]'
                     }`}
                   >
                     {cell.dayNum}
@@ -320,7 +319,7 @@ export function CalendarTab({
                       <span
                         key={l.id}
                         className={`h-2 w-2 rounded-sm ${
-                          isSelected ? 'bg-[#FAF9F6]' : 'bg-[#0B1120]'
+                          isSelected ? 'bg-[#FAF9F6]' : 'bg-[#09090B]'
                         }`}
                         title={`Logged: ${formatHoursNumber(l.exact_hours)} hrs`}
                       />
@@ -331,42 +330,42 @@ export function CalendarTab({
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#0B1120]/10 pt-3 text-[11px] font-semibold text-[#0B1120]/65">
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#09090B]/8 pt-3 text-[11px] font-semibold text-[#09090B]/55">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#C69214]" /> Planned Shift
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-[#0B1120]" /> Credited Log
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#09090B]" /> Credited Session
             </span>
           </div>
         </section>
 
-        {/* Selected Date Detail Card */}
-        <aside className="pls-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+        {/* Selected Day Panel */}
+        <aside className="ot-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2 border-b border-[#0B1120]/10 pb-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#09090B]/8 pb-3">
               <div>
                 <p className="text-[10px] font-bold tracking-[0.12em] text-[#C69214] uppercase">
                   Selected Date
                 </p>
-                <h3 className="font-editorial text-lg font-bold text-[#0B1120]">
+                <h3 className="font-editorial text-lg font-bold text-[#09090B]">
                   {formatDisplayDate(selectedDayIso)}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => openModalForDate(selectedDayIso)}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#0B1120] px-3 py-2 text-xs font-bold text-[#C69214] hover:bg-[#0B1120]/90"
+                className="inline-flex items-center gap-1 rounded-full bg-[#09090B] px-3 py-1.5 text-xs font-bold text-[#C69214]"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Schedule
+                Add
               </button>
             </div>
 
             {selectedDayShifts.length === 0 && selectedDayLogs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#0B1120]/15 bg-[#0B1120]/[0.025] p-5 text-center">
-                <CalendarIcon className="mx-auto h-6 w-6 text-[#0B1120]/35" />
-                <p className="mt-2 text-xs font-medium text-[#0B1120]/65">
+              <div className="rounded-2xl border border-dashed border-[#09090B]/15 bg-[#FAF9F6] p-6 text-center">
+                <CalendarIcon className="mx-auto h-6 w-6 text-[#09090B]/30" />
+                <p className="mt-2 text-xs font-medium text-[#09090B]/55">
                   No CLEP shifts scheduled or logged on this date.
                 </p>
               </div>
@@ -375,30 +374,30 @@ export function CalendarTab({
                 {selectedDayShifts.map((shift) => (
                   <div
                     key={shift.id}
-                    className="rounded-xl border border-[#C69214]/45 bg-[#C69214]/10 p-3.5"
+                    className="rounded-2xl border border-[#C69214]/45 bg-[#FAF9F6] p-3.5"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="tabular-nums inline-flex items-center gap-1 text-xs font-bold text-[#0B1120]">
+                      <span className="tabular-nums inline-flex items-center gap-1 text-xs font-bold text-[#09090B]">
                         <Clock className="h-3.5 w-3.5 text-[#C69214]" />
                         {shift.time_in} – {shift.time_out}
                       </span>
                       <button
                         type="button"
                         onClick={() => void handleDeleteShift(shift.id)}
-                        aria-label="Delete scheduled shift"
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#0B1120]/45 hover:bg-[#0B1120]/10 hover:text-[#0B1120]"
+                        aria-label="Delete shift"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#09090B]/40 hover:bg-[#09090B]/10 hover:text-[#09090B]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="mt-1.5 text-sm font-bold text-[#0B1120]">{shift.place_name}</p>
-                    <p className="mt-0.5 text-xs text-[#0B1120]/65">{shift.planned_activity}</p>
+                    <p className="mt-1.5 text-sm font-bold text-[#09090B]">{shift.place_name}</p>
+                    <p className="mt-0.5 text-xs text-[#09090B]/60">{shift.planned_activity}</p>
                     <button
                       type="button"
                       onClick={() => triggerLogPrefill(shift)}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C69214] px-3 py-2 text-xs font-extrabold text-[#0B1120] transition hover:bg-[#B38311]"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#C69214] px-3 py-2 text-xs font-extrabold text-[#09090B] transition hover:bg-[#B38311]"
                     >
-                      Log These Hours
+                      Log This Shift
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -407,18 +406,18 @@ export function CalendarTab({
                 {selectedDayLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="rounded-xl border border-[#0B1120]/12 bg-[#0B1120]/[0.04] p-3.5"
+                    className="rounded-2xl border border-[#09090B]/10 bg-[#FAF9F6] p-3.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="tabular-nums text-xs font-bold text-[#0B1120]/70">
+                      <span className="tabular-nums text-xs font-bold text-[#09090B]/60">
                         {log.time_in} – {log.time_out}
                       </span>
-                      <span className="tabular-nums rounded-full bg-[#0B1120] px-2.5 py-0.5 text-[11px] font-bold text-[#C69214]">
-                        +{formatHoursNumber(log.exact_hours)} hrs credited
+                      <span className="tabular-nums rounded-full bg-[#09090B] px-2.5 py-0.5 text-[10px] font-bold text-[#C69214]">
+                        +{formatHoursNumber(log.exact_hours)} hrs
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-bold text-[#0B1120]">{log.place_name}</p>
-                    <p className="mt-0.5 text-xs text-[#0B1120]/65">{log.activity}</p>
+                    <p className="mt-1 text-sm font-bold text-[#09090B]">{log.place_name}</p>
+                    <p className="mt-0.5 text-xs text-[#09090B]/60">{log.activity}</p>
                   </div>
                 ))}
               </div>
@@ -427,29 +426,27 @@ export function CalendarTab({
         </aside>
       </div>
 
-      {/* Upcoming CLEP Shifts List */}
-      <section className="pls-card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-[#0B1120]/10 px-5 py-4 sm:px-6">
+      {/* Upcoming Shifts List */}
+      <section className="ot-card overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-[#09090B]/8 px-5 py-4 sm:px-6">
           <div>
-            <h2 className="font-editorial text-lg font-bold text-[#0B1120]">
-              Scheduled CLEP Shifts
-            </h2>
-            <p className="text-xs text-[#0B1120]/60">
-              Tap &ldquo;Log These Hours&rdquo; on any shift once completed to pre-fill your log
+            <h2 className="text-base font-extrabold text-[#09090B]">Upcoming Shifts</h2>
+            <p className="text-xs text-[#09090B]/55">
+              Tap &ldquo;Log This Shift&rdquo; on any shift to open the pre-filled Feed composer
             </p>
           </div>
-          <span className="tabular-nums rounded-full border border-[#0B1120]/12 bg-[#0B1120]/[0.04] px-3 py-1 text-xs font-bold text-[#0B1120]">
+          <span className="tabular-nums rounded-full bg-[#FAF9F6] px-3 py-1 text-xs font-bold text-[#09090B] ring-1 ring-[#09090B]/10">
             {upcomingShifts.length} {upcomingShifts.length === 1 ? 'Shift' : 'Shifts'}
           </span>
         </div>
 
         {upcomingShifts.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-[#0B1120]/60">
-            No upcoming shifts scheduled yet. Click <strong>Add CLEP Shift</strong> above to plan
-            your next duty at the PLS Legal Aid Clinic, Pasay/Manila courts, or PAO.
+          <div className="px-6 py-10 text-center text-xs text-[#09090B]/55">
+            No upcoming shifts yet. Click <strong>Schedule Shift</strong> to plan your next PLS
+            Legal Aid Clinic, IBP NCLA, Pasay/Manila court, or PAO duty.
           </div>
         ) : (
-          <div className="divide-y divide-[#0B1120]/10">
+          <div className="divide-y divide-[#09090B]/8">
             {upcomingShifts.map((shift) => (
               <div
                 key={shift.id}
@@ -457,35 +454,35 @@ export function CalendarTab({
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <span className="tabular-nums font-extrabold text-[#0B1120]">
+                    <span className="tabular-nums font-extrabold text-[#09090B]">
                       {formatDisplayDate(shift.shift_date)}
                     </span>
-                    <span className="tabular-nums inline-flex items-center gap-1 font-semibold text-[#0B1120]/65">
+                    <span className="tabular-nums inline-flex items-center gap-1 font-semibold text-[#09090B]/60">
                       <Clock className="h-3.5 w-3.5 text-[#C69214]" />
                       {shift.time_in} – {shift.time_out}
                     </span>
                   </div>
-                  <p className="flex items-start gap-1.5 text-sm font-bold text-[#0B1120]">
+                  <p className="flex items-start gap-1.5 text-sm font-bold text-[#09090B]">
                     <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C69214]" />
                     <span>{shift.place_name}</span>
                   </p>
-                  <p className="pl-5 text-xs text-[#0B1120]/65">{shift.planned_activity}</p>
+                  <p className="pl-5 text-xs text-[#09090B]/60">{shift.planned_activity}</p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2 pl-5 sm:pl-0">
                   <button
                     type="button"
                     onClick={() => triggerLogPrefill(shift)}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#C69214] px-4 py-2 text-xs font-extrabold text-[#0B1120] transition hover:bg-[#B38311]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#C69214] px-4 py-2 text-xs font-extrabold text-[#09090B] transition hover:bg-[#B38311]"
                   >
-                    Log These Hours
+                    Log This Shift
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleDeleteShift(shift.id)}
                     aria-label="Remove scheduled shift"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#0B1120]/12 text-[#0B1120]/55 hover:bg-[#0B1120]/8 hover:text-[#0B1120]"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#09090B]/12 text-[#09090B]/50 hover:bg-[#09090B]/8 hover:text-[#09090B]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -496,33 +493,33 @@ export function CalendarTab({
         )}
       </section>
 
-      {/* Add Planned Shift Modal */}
+      {/* Schedule New Shift Modal */}
       {modalOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Schedule CLEP Shift"
           onClick={() => setModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0B1120]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#09090B]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-fade-up max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#0B1120]/15 bg-[#FAF9F6] p-5 shadow-2xl sm:rounded-2xl sm:p-6"
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#09090B]/12 bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
           >
-            <div className="mb-4 flex items-center justify-between border-b border-[#0B1120]/10 pb-3">
+            <div className="mb-4 flex items-center justify-between border-b border-[#09090B]/8 pb-3">
               <div>
-                <h2 className="font-editorial text-xl font-bold text-[#0B1120]">
+                <h2 className="font-editorial text-xl font-bold text-[#09090B]">
                   Schedule a CLEP Shift
                 </h2>
-                <p className="text-xs text-[#0B1120]/60">
-                  Add an upcoming clinic, PAO, or court duty to your monthly calendar
+                <p className="text-xs text-[#09090B]/55">
+                  Add an upcoming clinic, IBP NCLA, PAO, or court duty
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close shift modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#0B1120]/12 text-[#0B1120]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#09090B]/12 text-[#09090B]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -532,7 +529,7 @@ export function CalendarTab({
               <div>
                 <label
                   htmlFor="shift-date"
-                  className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase"
+                  className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#09090B] uppercase"
                 >
                   Shift Date
                 </label>
@@ -542,7 +539,7 @@ export function CalendarTab({
                   required
                   value={shiftDate}
                   onChange={(e) => setShiftDate(e.target.value)}
-                  className="pls-input tabular-nums min-h-[44px] px-3.5 py-2 text-sm font-bold"
+                  className="ot-input tabular-nums min-h-[44px] px-3.5 py-2 text-sm font-bold"
                 />
               </div>
 
@@ -572,7 +569,7 @@ export function CalendarTab({
               <div>
                 <label
                   htmlFor="shift-activity"
-                  className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase"
+                  className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#09090B] uppercase"
                 >
                   Planned Legal Aid Duty
                 </label>
@@ -582,13 +579,13 @@ export function CalendarTab({
                   rows={2}
                   value={plannedActivity}
                   onChange={(e) => setPlannedActivity(e.target.value)}
-                  placeholder="e.g., Client intake & affidavit preparation at PLS Legal Aid Clinic"
-                  className="pls-input px-3.5 py-2.5 text-sm"
+                  placeholder="e.g., Client intake & affidavit preparation at IBP NCLA / PLS Legal Aid Clinic"
+                  className="ot-input px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               {formError && (
-                <p className="rounded-xl border border-[#C69214] bg-[#0B1120] px-3.5 py-2 text-xs font-semibold text-[#FAF9F6]">
+                <p className="rounded-xl border border-[#C69214] bg-[#09090B] px-3.5 py-2 text-xs font-semibold text-[#FAF9F6]">
                   {formError}
                 </p>
               )}
@@ -597,22 +594,22 @@ export function CalendarTab({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#0B1120]/15 px-4 py-2.5 text-xs font-bold text-[#0B1120]/70 hover:bg-[#0B1120]/[0.05]"
+                  className="rounded-full border border-[#09090B]/15 px-4 py-2 text-xs font-bold text-[#09090B]/65 hover:text-[#09090B]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingShift}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C69214] px-5 py-2.5 text-sm font-extrabold text-[#0B1120] hover:bg-[#B38311] disabled:opacity-60"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#09090B] px-5 py-2 text-xs font-extrabold text-[#FAF9F6] hover:bg-[#1A1A1F] disabled:opacity-60"
                 >
                   {savingShift ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C69214]" />
                       Saving…
                     </>
                   ) : (
-                    'Save to Calendar'
+                    'Save Shift'
                   )}
                 </button>
               </div>
@@ -620,6 +617,6 @@ export function CalendarTab({
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

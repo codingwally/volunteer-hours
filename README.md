@@ -1,20 +1,15 @@
-# Philippine Law School (PLS) — CLEP Volunteer Hours Tracker
+# Philippine Law School (PLS) × IBP National Center for Legal Aid — CLEP Feed & 60-Hour Ledger
 
-Official 60-hour volunteer hours ledger for **Philippine Law School (PLS) — Clinical Legal Education Program (CLEP)** students, styled in a disciplined 3-color editorial palette (**Midnight Ink `#0B1120`**, **Warm Alabaster `#FAF9F6`**, **Legal Gold `#C69214`**) over an ambient looping video backdrop, powered 100% free on **Cloudflare Pages + Cloudflare Pages Functions + Cloudflare D1**.
+Official 60-hour Clinical Legal Education Program (CLEP) tracker and social legal aid feed for **Philippine Law School (PLS)** students, crafted in a 3-color OneText-inspired design system (**Obsidian Ink `#09090B`**, **Crisp Alabaster & White `#FAF9F6`/`#FFFFFF`**, **Legal Gold `#C69214`**) with Framer Motion spring physics, local looping background video (`/bg-motion.mp4`), and official IBP National Center for Legal Aid photography (`public/ibp-ncla/`).
 
 > Previous Rule 40 classroom presentation files remain archived in [`legacy-rule-40/`](./legacy-rule-40/).
 
-## Features
+## 3 Focused Student Tabs (Mobile-First)
 
-- **Student Portal (`/`) — 4 Streamlined Mobile-First Tabs:**
-  - **Dashboard:** Editorial PLS header, Legal Gold 60-hour progress bar (automatic instant credit upon logging), prominent locked `Proof of Completion` card that unlocks automatically at `>= 60.00 hrs`, and minimalist session log ledger.
-  - **Log Hours:** `Asia/Manila` date picker, exact-minute dropdowns (`Hour 1–12`, `Minute 00–59`, `AM/PM`), built-in Philippine Law School & Manila/Pasay court/PAO/IBP auto-suggest (+ optional Google Places via `VITE_GOOGLE_MAPS_API_KEY`), activity chips, and client-side auto-compressed JPEG proof photo upload.
-  - **CLEP Calendar:** Clean monthly calendar grid + upcoming shifts list with one-tap **"Log These Hours"** pre-fill (no drag-and-drop clutter).
-  - **Cohort Feed:** Social stream of PLS classmates' CLEP logs with Legal Gold hour badges, tap-to-zoom photo lightbox, and applause reaction toggles.
-- **Hidden Admin Monitoring Portal (`/clep-admin-monitor`):**
-  - Unlisted route excluded from student navigation; displays student 60-hour progress, 1-click password reset, proof photos, Cloudflare Edge IP/geolocation/ISP, cellphone/gadget model, Manila login/submission timestamps, CSV export, and 1-click Google Sheets `=IMPORTDATA(...)` backup formula.
-- **Google Sheets Backup Endpoint (`/api/sheet-export.csv?token=...`):**
-  - Direct live CSV feed backed by Cloudflare D1.
+- **Feed (Home):** PLS × IBP National Center for Legal Aid showcase, animated 60-hour progress meter (automatic instant credit), locked `Proof of Completion` card unlocking automatically at `>= 60.00 hrs`, inline Facebook-style **"Post CLEP Activity"** composer (narrative, auto-compressed photo upload, `Asia/Manila` date picker, exact-minute `1–12` / `00–59` / `AM-PM` dropdowns, PLS & IBP NCLA site auto-suggest), and live student posts with **Like**, **Comment**, and **Share**.
+- **My Hours:** Detailed personal ledger of all credited CLEP sessions with photo lightbox and delete option.
+- **Schedule:** Clean monthly calendar and upcoming shifts list with one-tap **"Log This Shift"** pre-fill into the Feed composer.
+- **Hidden Admin Monitor (`/clep-admin-monitor`):** Unlisted monitoring portal with student 60-hour progress, 1-click password reset, activity/telemetry ledger, login audit log, CSV export, and Google Sheets `=IMPORTDATA(...)` backup formula.
 
 ## Commands
 

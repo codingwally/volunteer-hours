@@ -1,11 +1,10 @@
 import {
   Calendar,
-  LayoutDashboard,
+  Clock,
   LogOut,
-  PlusCircle,
+  Newspaper,
   RefreshCw,
   Scale,
-  Users,
 } from 'lucide-react';
 import { CLEP_TARGET_HOURS, type StudentProfile, type StudentTab } from '../types';
 import { formatHoursNumber, getInitials } from '../lib/time';
@@ -23,13 +22,11 @@ interface StudentHeaderProps {
 const NAV_ITEMS: ReadonlyArray<{
   id: StudentTab;
   label: string;
-  mobileLabel: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof Newspaper;
 }> = [
-  { id: 'dashboard', label: 'Dashboard', mobileLabel: 'Dashboard', icon: LayoutDashboard },
-  { id: 'log', label: 'Log Hours', mobileLabel: 'Log Hours', icon: PlusCircle },
-  { id: 'calendar', label: 'CLEP Calendar', mobileLabel: 'Calendar', icon: Calendar },
-  { id: 'feed', label: 'Cohort Feed', mobileLabel: 'Feed', icon: Users },
+  { id: 'feed', label: 'Feed', icon: Newspaper },
+  { id: 'hours', label: 'My Hours', icon: Clock },
+  { id: 'schedule', label: 'Schedule', icon: Calendar },
 ];
 
 export function StudentHeader({
@@ -46,29 +43,32 @@ export function StudentHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-[#FAF9F6]/10 bg-[#0B1120]/90 text-[#FAF9F6] backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* PLS Institutional Brand */}
+      <header className="sticky top-0 z-30 border-b border-[#FAF9F6]/10 bg-[#09090B]/92 text-[#FAF9F6] backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          {/* Brand */}
           <button
             type="button"
-            onClick={() => onChangeTab('dashboard')}
+            onClick={() => onChangeTab('feed')}
             className="flex items-center gap-2.5 text-left"
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C69214]/50 bg-[#C69214]/15 text-[#C69214]">
-              <Scale className="h-4.5 w-4.5" />
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C69214]/50 bg-[#C69214]/15 text-[#C69214]">
+              <Scale className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <span className="font-editorial block truncate text-sm font-bold tracking-tight text-[#FAF9F6] sm:text-base">
+              <span className="font-editorial block truncate text-sm font-bold text-[#FAF9F6] sm:text-base">
                 Philippine Law School
               </span>
-              <span className="block truncate text-[10px] font-bold tracking-[0.12em] text-[#C69214] uppercase">
-                CLEP · 60-Hour Ledger
+              <span className="block truncate text-[10px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
+                PLS CLEP Feed
               </span>
             </div>
           </button>
 
-          {/* Desktop 4-Tab Navigation */}
-          <nav aria-label="Primary PLS CLEP navigation" className="hidden items-center gap-1 md:flex">
+          {/* Desktop 3-Tab Pill Navigation */}
+          <nav
+            aria-label="Primary PLS CLEP navigation"
+            className="hidden items-center gap-1 rounded-full border border-[#FAF9F6]/12 bg-[#FAF9F6]/[0.05] p-1 md:flex"
+          >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -77,13 +77,13 @@ export function StudentHeader({
                   key={item.id}
                   type="button"
                   onClick={() => onChangeTab(item.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold tracking-wide transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition ${
                     isActive
-                      ? 'bg-[#C69214] text-[#0B1120] shadow-xs'
-                      : 'text-[#FAF9F6]/75 hover:bg-[#FAF9F6]/10 hover:text-[#FAF9F6]'
+                      ? 'bg-[#C69214] text-[#09090B] shadow-xs'
+                      : 'text-[#FAF9F6]/75 hover:text-[#FAF9F6]'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-3.5 w-3.5" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -93,10 +93,10 @@ export function StudentHeader({
           {/* Right Student Controls */}
           <div className="flex items-center gap-2">
             <span
-              className={`tabular-nums hidden rounded-full border px-2.5 py-1 text-xs font-bold sm:inline-flex ${
+              className={`tabular-nums hidden rounded-full border px-3 py-1 text-xs font-bold sm:inline-flex ${
                 isComplete
-                  ? 'border-[#C69214] bg-[#C69214] text-[#0B1120]'
-                  : 'border-[#C69214]/40 bg-[#C69214]/12 text-[#C69214]'
+                  ? 'border-[#C69214] bg-[#C69214] text-[#09090B]'
+                  : 'border-[#C69214]/45 bg-[#C69214]/15 text-[#C69214]'
               }`}
             >
               {formatHoursNumber(totalHours)} / 60 hrs
@@ -106,30 +106,27 @@ export function StudentHeader({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              title="Refresh records"
-              aria-label="Refresh records"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#FAF9F6]/15 text-[#FAF9F6]/80 transition hover:border-[#C69214]/60 hover:text-[#C69214]"
+              title="Refresh feed"
+              aria-label="Refresh feed"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FAF9F6]/15 text-[#FAF9F6]/80 transition hover:border-[#C69214] hover:text-[#C69214]"
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin text-[#C69214]' : ''}`} />
             </button>
 
-            <div className="hidden items-center gap-2 rounded-xl border border-[#FAF9F6]/12 bg-[#FAF9F6]/[0.06] py-1 pr-3 pl-1.5 lg:flex">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#C69214] text-xs font-extrabold text-[#0B1120]">
+            <div className="hidden items-center gap-2 rounded-full border border-[#FAF9F6]/12 bg-[#FAF9F6]/[0.06] py-1 pr-3 pl-1 lg:flex">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#C69214] text-[11px] font-extrabold text-[#09090B]">
                 {initials}
               </span>
-              <div className="leading-tight">
-                <p className="max-w-[130px] truncate text-xs font-bold text-[#FAF9F6]">
-                  {student.full_name}
-                </p>
-                <p className="text-[10px] font-medium text-[#FAF9F6]/60">@{student.username}</p>
-              </div>
+              <span className="max-w-[110px] truncate text-xs font-semibold text-[#FAF9F6]">
+                {student.full_name.split(' ')[0]}
+              </span>
             </div>
 
             <button
               type="button"
               onClick={onSignOut}
               title="Sign out"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#FAF9F6]/15 px-2.5 text-xs font-bold text-[#FAF9F6]/80 transition hover:border-[#C69214]/60 hover:text-[#C69214]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#FAF9F6]/15 px-3 text-xs font-bold text-[#FAF9F6]/80 transition hover:border-[#C69214] hover:text-[#C69214]"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -138,12 +135,12 @@ export function StudentHeader({
         </div>
       </header>
 
-      {/* Mobile Fixed Bottom Navigation Bar */}
+      {/* Mobile Fixed 3-Tab Thumb-Friendly Bottom Bar */}
       <nav
         aria-label="Mobile PLS CLEP navigation"
-        className="pb-safe fixed right-0 bottom-0 left-0 z-30 border-t border-[#FAF9F6]/12 bg-[#0B1120]/95 px-2 pt-1.5 backdrop-blur-md md:hidden"
+        className="pb-safe fixed right-0 bottom-0 left-0 z-30 border-t border-[#FAF9F6]/12 bg-[#09090B]/95 px-3 pt-1.5 backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -152,14 +149,14 @@ export function StudentHeader({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeTab(item.id)}
-                className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold transition ${
+                className={`flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-[11px] font-bold transition ${
                   isActive
-                    ? 'bg-[#C69214] text-[#0B1120]'
+                    ? 'bg-[#C69214] text-[#09090B]'
                     : 'text-[#FAF9F6]/70 active:bg-[#FAF9F6]/10'
                 }`}
               >
                 <Icon className="h-5 w-5" />
-                <span className="truncate">{item.mobileLabel}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}

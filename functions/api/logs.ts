@@ -123,6 +123,7 @@ export const onRequestPost: PagesFunction<D1Env> = async ({ request, env }) => {
       created_at: createdAt,
       reaction_count: 0,
       reacted_by_me: false,
+      comments: [],
     },
     201,
   );

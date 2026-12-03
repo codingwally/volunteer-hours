@@ -2,7 +2,8 @@ import type {
   AdminDashboardData,
   ApiHealthStatus,
   ClientTelemetry,
-  CohortFeedItem,
+  FeedComment,
+  FeedPostItem,
   PlannedShift,
   PlannedShiftStage,
   StudentPortalData,
@@ -128,8 +129,8 @@ export interface CreateClepLogInput {
   telemetry: ClientTelemetry;
 }
 
-export async function createClepLog(input: CreateClepLogInput): Promise<CohortFeedItem> {
-  return apiRequest<CohortFeedItem>('/api/logs', {
+export async function createClepLog(input: CreateClepLogInput): Promise<FeedPostItem> {
+  return apiRequest<FeedPostItem>('/api/logs', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -230,6 +231,25 @@ export async function toggleLogReaction(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ log_id: logId, student_id: studentId }),
     },
+  );
+}
+
+export async function addLogComment(
+  logId: string,
+  studentId: string,
+  body: string,
+): Promise<FeedComment> {
+  return apiRequest<FeedComment>('/api/comments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ log_id: logId, student_id: studentId, body: body.trim() }),
+  });
+}
+
+export async function deleteLogComment(commentId: string, studentId: string): Promise<void> {
+  await apiRequest<{ deleted: boolean }>(
+    `/api/comments?id=${encodeURIComponent(commentId)}&student_id=${encodeURIComponent(studentId)}`,
+    { method: 'DELETE' },
   );
 }
 

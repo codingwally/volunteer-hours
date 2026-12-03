@@ -70,17 +70,17 @@ export function PlaceAutosuggest({
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <label
             htmlFor={`${idPrefix}-place-name`}
-            className="text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase"
+            className="text-[11px] font-bold tracking-[0.08em] text-[#09090B] uppercase"
           >
             Legal Aid Site / Court / Office
           </label>
-          <span className="rounded-full border border-[#C69214]/40 bg-[#C69214]/12 px-2.5 py-0.5 text-[10px] font-bold text-[#0B1120]">
-            {googlePlacesActive ? 'Google Places + PLS Sites' : 'PLS & Manila/Pasay Directory'}
+          <span className="rounded-full border border-[#C69214]/40 bg-[#C69214]/12 px-2.5 py-0.5 text-[10px] font-bold text-[#09090B]">
+            {googlePlacesActive ? 'Google Places + PLS Sites' : 'PLS & IBP NCLA Directory'}
           </span>
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#0B1120]/45" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#09090B]/40" />
           <input
             ref={nameInputRef}
             id={`${idPrefix}-place-name`}
@@ -92,34 +92,34 @@ export function PlaceAutosuggest({
               onChangePlaceName(e.target.value);
               setDropdownOpen(true);
             }}
-            placeholder="Search PLS Legal Aid Clinic, Pasay/Manila RTC, PAO, or type any venue…"
+            placeholder="Search PLS Legal Aid Clinic, IBP NCLA, Pasay/Manila RTC, PAO…"
             autoComplete="off"
-            className="pls-input min-h-[44px] py-2.5 pr-3.5 pl-10 text-sm font-medium"
+            className="ot-input min-h-[44px] py-2.5 pr-3.5 pl-10 text-sm font-medium"
           />
         </div>
 
         {dropdownOpen && suggestions.length > 0 && (
-          <div className="absolute right-0 left-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#0B1120]/15 bg-[#FAF9F6] p-1.5 shadow-2xl">
-            <p className="px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-[#0B1120]/50 uppercase">
-              Philippine Law School &amp; Metro Manila Sites
+          <div className="absolute right-0 left-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-[#09090B]/12 bg-white p-1.5 shadow-2xl">
+            <p className="px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-[#09090B]/45 uppercase">
+              Philippine Law School, IBP NCLA &amp; Courts
             </p>
             {suggestions.map((site) => (
               <button
                 key={site.name}
                 type="button"
                 onClick={() => handleSelectPreset(site)}
-                className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-[#0B1120]/[0.06]"
+                className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#FAF9F6]"
               >
-                <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#0B1120] text-[#C69214]">
+                <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#09090B] text-[#C69214]">
                   <Building2 className="h-3.5 w-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[#0B1120]">
+                  <span className="block truncate text-sm font-semibold text-[#09090B]">
                     {site.name}
                   </span>
-                  <span className="block truncate text-xs text-[#0B1120]/60">{site.address}</span>
+                  <span className="block truncate text-xs text-[#09090B]/55">{site.address}</span>
                 </span>
-                <span className="shrink-0 rounded-full border border-[#0B1120]/10 bg-[#FAF9F6] px-2 py-0.5 text-[10px] font-semibold text-[#0B1120]/65">
+                <span className="shrink-0 rounded-full border border-[#09090B]/10 bg-[#FAF9F6] px-2 py-0.5 text-[10px] font-semibold text-[#09090B]/65">
                   {site.category}
                 </span>
               </button>
@@ -131,20 +131,20 @@ export function PlaceAutosuggest({
       <div>
         <label
           htmlFor={`${idPrefix}-place-address`}
-          className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#0B1120] uppercase"
+          className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[#09090B] uppercase"
         >
           Site Address
         </label>
         <div className="relative">
-          <MapPin className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#0B1120]/45" />
+          <MapPin className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#09090B]/40" />
           <input
             id={`${idPrefix}-place-address`}
             type="text"
             required
             value={placeAddress}
             onChange={(e) => onChangePlaceAddress(e.target.value)}
-            placeholder="Street, District, City (e.g., Pasay City or Ermita, Manila)"
-            className="pls-input min-h-[44px] py-2.5 pr-3.5 pl-10 text-sm"
+            placeholder="Street, District, City (e.g., Pasay City, Ermita Manila, or Ortigas)"
+            className="ot-input min-h-[44px] py-2.5 pr-3.5 pl-10 text-sm"
           />
         </div>
       </div>

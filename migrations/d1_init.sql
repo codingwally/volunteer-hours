@@ -78,6 +78,14 @@ CREATE TABLE IF NOT EXISTS log_reactions (
   UNIQUE (log_id, student_id)
 );
 
+CREATE TABLE IF NOT EXISTS log_comments (
+  id TEXT PRIMARY KEY,
+  log_id TEXT NOT NULL REFERENCES clep_logs(id) ON DELETE CASCADE,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS media_files (
   id TEXT PRIMARY KEY,
   bucket TEXT NOT NULL CHECK (bucket IN ('clep-photos', 'clep-completion-proofs')),
@@ -96,4 +104,5 @@ CREATE INDEX IF NOT EXISTS idx_login_logs_student_created ON login_logs (student
 CREATE INDEX IF NOT EXISTS idx_login_logs_created_desc ON login_logs (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_log_reactions_log_id ON log_reactions (log_id);
 CREATE INDEX IF NOT EXISTS idx_log_reactions_student_id ON log_reactions (student_id);
+CREATE INDEX IF NOT EXISTS idx_log_comments_log_created ON log_comments (log_id, created_at ASC);
 CREATE INDEX IF NOT EXISTS idx_media_files_student ON media_files (student_id);
