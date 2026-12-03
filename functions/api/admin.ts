@@ -18,8 +18,10 @@ interface AdminPostBody {
     | 'reset_password'
     | 'delete_log'
     | 'delete_student'
-    | 'rotate_export_token';
+    | 'rotate_export_token'
+    | 'change_passcode';
   passcode?: string;
+  new_passcode?: string;
   student_id?: string;
   new_password?: string;
   log_id?: string;
@@ -274,6 +276,22 @@ export const onRequestPost: PagesFunction<D1Env> = async ({ request, env }) => {
       .bind(newToken)
       .run();
     return jsonResponse({ sheet_export_token: newToken });
+  }
+
+  if (action === 'change_passcode') {
+    const newPasscode = (body.new_passcode ?? '').trim();
+    if (newPasscode.length < 6) {
+      return errorResponse('New admin passcode must be at least 6 characters long.', 400);
+    }
+    const newHash = await hashSecret(newPasscode);
+    await db
+      .prepare(
+        `INSERT INTO app_settings (key, value) VALUES ('admin_passcode_hash', ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      )
+      .bind(newHash)
+      .run();
+    return jsonResponse({ updated: true });
   }
 
   return errorResponse('Unsupported admin action.', 400);

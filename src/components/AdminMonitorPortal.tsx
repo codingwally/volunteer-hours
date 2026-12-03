@@ -315,8 +315,8 @@ export function AdminMonitorPortal() {
   // Locked Gate / First-Time Setup Screen
   if (!dashboard || !activePasscode) {
     return (
-      <div className="relative flex min-h-dvh items-center justify-center bg-transparent px-4 py-10">
-        <div className="ot-auth-glass w-full max-w-md overflow-hidden">
+      <div className="relative flex min-h-screen items-center justify-center bg-transparent px-4 py-10">
+        <div className="ot-card-alabaster w-full max-w-md overflow-hidden">
           <div className="h-[2.5px] w-full bg-[#C69214]" />
           <div className="p-6 sm:p-8">
           <div className="flex items-center gap-3">

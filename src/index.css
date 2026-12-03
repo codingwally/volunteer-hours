@@ -39,49 +39,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 100% GPU-isolated Ambient Photo Backdrop */
+/* Strictly isolated background video compositor layer */
 .backdrop-contain {
   contain: strict;
 }
 
-@keyframes kenBurnsZoom {
-  0% {
-    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale3d(1.06, 1.06, 1) translate3d(-0.8%, -0.4%, 0);
-  }
-}
-
-.clep-ken-burns {
-  will-change: transform, opacity;
-  transform-origin: center center;
-  animation: kenBurnsZoom 8.4s linear forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .clep-ken-burns {
-    animation: none;
-    transform: scale3d(1.02, 1.02, 1);
-  }
-}
-
-/* Crisp High-Opacity Alabaster Surface for Scrolling Feed & Lists (ZERO backdrop-blur lag) */
+/* Crisp Warm Alabaster Elevated Card floating over full-screen video (ZERO per-card blur lag) */
 .ot-card {
-  background-color: rgba(250, 249, 246, 0.96);
-  border: 1px solid rgba(9, 9, 11, 0.09);
-  border-radius: 18px;
-  box-shadow: 0 12px 32px -12px rgba(9, 9, 11, 0.36);
+  background-color: rgba(250, 249, 246, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 20px;
+  box-shadow:
+    0 16px 40px -12px rgba(9, 9, 11, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-/* Lightweight Frosted Surface reserved strictly for the centered Login & Admin Gate card */
-.ot-auth-glass {
-  background-color: rgba(250, 249, 246, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 20px;
-  box-shadow: 0 24px 60px -16px rgba(9, 9, 11, 0.55);
+/* Lightweight Frosted Alabaster Card reserved strictly for Login & Admin Gate */
+.ot-card-alabaster {
+  background-color: rgba(250, 249, 246, 0.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 60px rgba(9, 9, 11, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .ot-input {
@@ -106,7 +88,7 @@
 .ot-input:focus {
   outline: none;
   border-color: #c69214;
-  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.2);
+  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.22);
 }
 
 .ot-select {
@@ -132,7 +114,7 @@
 .ot-select:focus {
   outline: none;
   border-color: #c69214;
-  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.2);
+  box-shadow: 0 0 0 3px rgba(198, 146, 20, 0.22);
 }
 
 .pb-safe {
