@@ -1,0 +1,16 @@
+name = "volunteer-hours-worker"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:5173"
+GOOGLE_SHEETS_TAB_NAME = "VolunteerHours"
+
+# Configure sensitive secrets with `wrangler secret put <NAME>`:
+# - SUPABASE_URL
+# - SUPABASE_ANON_KEY
+# - SUPABASE_SERVICE_ROLE_KEY
+# - SUPABASE_JWT_SECRET (optional HS256 verification)
+# - GOOGLE_SHEETS_SPREADSHEET_ID (optional)
+# - GOOGLE_SERVICE_ACCOUNT_EMAIL (optional)
+# - GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY (optional)

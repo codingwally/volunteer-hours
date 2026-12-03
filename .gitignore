@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Environment & secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+.dev.vars
+worker/.dev.vars
+
+# Wrangler / Cloudflare
+.wrangler/
+worker/.wrangler/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
