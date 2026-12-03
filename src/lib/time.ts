@@ -70,14 +70,41 @@ export function calculateExactDuration(timeIn: TimeParts, timeOut: TimeParts): D
   };
 }
 
-export function getManilaTodayIso(): string {
+export function getManilaTodayIso(date = new Date()): string {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   });
-  return formatter.format(new Date());
+  return formatter.format(date);
+}
+
+export function dateToManilaTimeParts(date: Date): TimeParts {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Manila',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).formatToParts(date);
+
+  const hourRaw = Number(parts.find((p) => p.type === 'hour')?.value ?? '8');
+  const minuteRaw = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+  const periodRaw = (parts.find((p) => p.type === 'dayPeriod')?.value ?? 'AM').toUpperCase();
+
+  return {
+    hour: hourRaw >= 1 && hourRaw <= 12 ? hourRaw : 12,
+    minute: minuteRaw >= 0 && minuteRaw <= 59 ? minuteRaw : 0,
+    period: periodRaw === 'PM' ? 'PM' : 'AM',
+  };
+}
+
+export function formatElapsedTimer(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  return `${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
 }
 
 export function getManilaTimestampNow(): string {

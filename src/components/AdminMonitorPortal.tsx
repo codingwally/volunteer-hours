@@ -48,7 +48,6 @@ import {
   type AdminDashboardData,
   type AdminStudentSummary,
 } from '../types';
-import { AmbientBackdrop } from './AmbientBackdrop';
 import { PhotoLightbox, type LightboxImage } from './PhotoLightbox';
 
 type AdminTab = 'students' | 'ledger' | 'logins';
@@ -316,9 +315,7 @@ export function AdminMonitorPortal() {
   // Locked Gate / First-Time Setup Screen
   if (!dashboard || !activePasscode) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
-        <AmbientBackdrop mode="fixed" />
-
+      <div className="relative flex min-h-screen items-center justify-center bg-transparent px-4 py-10">
         <div className="ot-card-alabaster w-full max-w-md p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#09090B] text-[#C69214]">
@@ -427,9 +424,9 @@ export function AdminMonitorPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-16">
+    <div className="min-h-screen bg-transparent pb-16">
       {/* Obsidian Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#FAF9F6]/10 bg-[#09090B]/95 text-[#FAF9F6] backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#FAF9F6]/12 bg-[#09090B]/80 text-[#FAF9F6] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C69214]/45 bg-[#C69214]/15 text-[#C69214]">

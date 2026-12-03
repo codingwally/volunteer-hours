@@ -68,6 +68,18 @@ export function filterClepSites(query: string): ClepSitePreset[] {
   );
 }
 
+/**
+ * Checks whether a logged venue matches an official Philippine Law School,
+ * IBP National Center for Legal Aid / LODI, RTC/MTC Hall of Justice, PAO,
+ * City Prosecutor, or Supreme Court / Court of Appeals legal aid site.
+ */
+export function isVerifiedLegalAidSite(placeName: string, placeAddress = ''): boolean {
+  const haystack = `${placeName} ${placeAddress}`.toLowerCase();
+  return /philippine law school|pls\s+legal|legal aid clinic|ibp|national center for legal aid|ncla|lodi|hall of justice|\brtc\b|\bmtc\b|regional trial court|municipal trial court|public attorney|\bpao\b|city prosecutor|supreme court|court of appeals/.test(
+    haystack,
+  );
+}
+
 let googleMapsLoaderPromise: Promise<boolean> | null = null;
 
 declare global {

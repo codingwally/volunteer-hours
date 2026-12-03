@@ -205,27 +205,28 @@ export function CalendarTab({
       transition={{ type: 'spring', stiffness: 240, damping: 24 }}
       className="space-y-6"
     >
-      {/* Header */}
+      {/* Header over full-screen video */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div className="text-[#FAF9F6]">
           <p className="text-[11px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
             Philippine Law School · Monthly Planner
           </p>
-          <h1 className="display-tight mt-1 text-2xl font-extrabold text-[#09090B] sm:text-3xl">
+          <h1 className="display-tight mt-1 text-2xl font-extrabold text-[#FAF9F6] sm:text-3xl">
             CLEP Schedule
           </h1>
-          <p className="mt-0.5 text-xs text-[#09090B]/55 sm:text-sm">
-            Plan upcoming legal aid duties and tap <strong>Log This Shift</strong> to pre-fill your
-            Feed post in one tap.
+          <p className="mt-0.5 text-xs text-[#FAF9F6]/70 sm:text-sm">
+            Plan upcoming legal aid duties and tap{' '}
+            <strong className="text-[#C69214]">Log This Shift</strong> to pre-fill your Feed post in
+            one tap.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => openModalForDate(selectedDayIso)}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09090B] px-5 py-2.5 text-xs font-extrabold text-[#FAF9F6] shadow-sm transition hover:bg-[#1A1A1F]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#C69214] px-5 py-2.5 text-xs font-extrabold text-[#09090B] shadow-md transition hover:bg-[#B38311]"
         >
-          <Plus className="h-4 w-4 text-[#C69214]" />
+          <Plus className="h-4 w-4" />
           Schedule Shift
         </button>
       </div>

@@ -86,6 +86,21 @@ export interface PlannedShift {
   created_at: string;
 }
 
+export interface TopStudentRank {
+  id: string;
+  full_name: string;
+  username: string;
+  total_hours: number;
+  log_count: number;
+}
+
+export interface ProgramImpactSummary {
+  total_hours: number;
+  total_sessions: number;
+  total_students: number;
+  top_students: TopStudentRank[];
+}
+
 export interface StudentPortalData {
   student: StudentProfile;
   total_minutes: number;
@@ -93,6 +108,7 @@ export interface StudentPortalData {
   own_logs: ClepLog[];
   planned_shifts: PlannedShift[];
   feed_posts: FeedPostItem[];
+  program_impact?: ProgramImpactSummary;
 }
 
 export interface PrefillShiftPayload {

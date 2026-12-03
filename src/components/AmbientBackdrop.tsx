@@ -1,25 +1,14 @@
-import { useState } from 'react';
-
-interface AmbientBackdropProps {
-  /** 'fixed' fills viewport (Login/Admin), 'contained' fills a hero banner container */
-  mode?: 'fixed' | 'contained';
-}
-
 /**
- * Local looping MP4 background video served directly from Cloudflare Pages
- * (`/bg-motion.mp4`, >2.5 MB, zero external blocking) behind an Obsidian Ink
- * `#09090B/82` editorial gradient veil.
+ * Global full-screen looping motion video mounted once at the App root so it stays
+ * continuously visible across Login, Feed, My Hours, Schedule, and /clep-admin-monitor.
  */
-export function AmbientBackdrop({ mode = 'fixed' }: AmbientBackdropProps) {
-  const [videoReady, setVideoReady] = useState(false);
-
+export function AmbientBackdrop() {
   return (
-    <div
-      aria-hidden="true"
-      className={`obsidian-ambient pointer-events-none overflow-hidden bg-[#09090B] ${
-        mode === 'fixed' ? 'fixed inset-0 -z-10' : 'absolute inset-0 z-0'
-      }`}
-    >
+    <div aria-hidden="true" className="no-print pointer-events-none">
+      {/* Fallback Obsidian gradient behind video */}
+      <div className="obsidian-ambient fixed inset-0 -z-30 h-screen w-screen" />
+
+      {/* Full-viewport looping local MP4 */}
       <video
         autoPlay
         loop
@@ -27,19 +16,11 @@ export function AmbientBackdrop({ mode = 'fixed' }: AmbientBackdropProps) {
         playsInline
         preload="auto"
         src="/bg-motion.mp4"
-        onCanPlay={() => setVideoReady(true)}
-        className={`h-full w-full scale-105 object-cover transition-opacity duration-700 ${
-          videoReady ? 'opacity-45' : 'opacity-0'
-        }`}
+        className="pointer-events-none fixed inset-0 -z-20 h-screen w-screen object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/82 via-[#09090B]/78 to-[#09090B]/92" />
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(198, 146, 20, 0.14), transparent 72%)',
-        }}
-      />
+
+      {/* Translucent Obsidian editorial gradient veil */}
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-[#09090B]/72 via-[#09090B]/62 to-[#09090B]/80" />
     </div>
   );
 }

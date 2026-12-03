@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   Calendar,
   Clock,
+  FileText,
   Image as ImageIcon,
   MapPin,
   PlusCircle,
@@ -16,12 +17,14 @@ import {
 } from '../lib/time';
 import { AnimatedCounter } from './AnimatedCounter';
 import type { LightboxImage } from './PhotoLightbox';
+import { SpotlightCard } from './SpotlightCard';
 
 interface MyHoursTabProps {
   student: StudentProfile;
   logs: ClepLog[];
   totalMinutes: number;
   totalHours: number;
+  onOpenDtr: () => void;
   onJumpToComposer: () => void;
   onDeleteLog: (logId: string) => Promise<void>;
   onInspectPhoto: (image: LightboxImage) => void;
@@ -32,6 +35,7 @@ export function MyHoursTab({
   logs,
   totalMinutes,
   totalHours,
+  onOpenDtr,
   onJumpToComposer,
   onDeleteLog,
   onInspectPhoto,
@@ -60,58 +64,68 @@ export function MyHoursTab({
       transition={{ type: 'spring', stiffness: 240, damping: 24 }}
       className="space-y-6"
     >
-      {/* Header */}
+      {/* Header over full-screen video */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div className="text-[#FAF9F6]">
           <p className="text-[11px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
             Philippine Law School · Personal Ledger
           </p>
-          <h1 className="display-tight mt-1 text-2xl font-extrabold text-[#09090B] sm:text-3xl">
+          <h1 className="display-tight mt-1 text-2xl font-extrabold text-[#FAF9F6] sm:text-3xl">
             My CLEP Hours
           </h1>
-          <p className="mt-0.5 text-xs text-[#09090B]/55 sm:text-sm">
+          <p className="mt-0.5 text-xs text-[#FAF9F6]/70 sm:text-sm">
             {student.full_name} (@{student.username}) · Complete breakdown of credited sessions
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onJumpToComposer}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09090B] px-5 py-2.5 text-xs font-extrabold text-[#FAF9F6] shadow-sm transition hover:bg-[#1A1A1F]"
-        >
-          <PlusCircle className="h-4 w-4 text-[#C69214]" />
-          Post New CLEP Hours
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenDtr}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full border border-[#FAF9F6]/25 bg-[#09090B]/65 px-4 py-2 text-xs font-bold text-[#FAF9F6] backdrop-blur-md transition hover:border-[#C69214] hover:text-[#C69214]"
+          >
+            <FileText className="h-4 w-4 text-[#C69214]" />
+            Generate Official DTR
+          </button>
+          <button
+            type="button"
+            onClick={onJumpToComposer}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#C69214] px-5 py-2 text-xs font-extrabold text-[#09090B] shadow-md transition hover:bg-[#B38311]"
+          >
+            <PlusCircle className="h-4 w-4" />
+            Post New CLEP Hours
+          </button>
+        </div>
       </div>
 
-      {/* 3 Crisp Metric Cards */}
+      {/* 3 Crisp Frosted Spotlight Metric Cards */}
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="ot-card p-4 sm:p-5">
-          <p className="text-[10px] font-bold tracking-[0.12em] text-[#09090B]/50 uppercase">
+        <SpotlightCard className="p-4 sm:p-5">
+          <p className="text-[10px] font-bold tracking-[0.12em] text-[#09090B]/55 uppercase">
             Credited
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#09090B] sm:text-3xl">
             <AnimatedCounter value={creditedHours} decimals={2} />
             <span className="ml-1 text-xs font-semibold text-[#09090B]/45">hrs</span>
           </p>
-        </div>
-        <div className="ot-card p-4 sm:p-5">
-          <p className="text-[10px] font-bold tracking-[0.12em] text-[#09090B]/50 uppercase">
+        </SpotlightCard>
+        <SpotlightCard className="p-4 sm:p-5">
+          <p className="text-[10px] font-bold tracking-[0.12em] text-[#09090B]/55 uppercase">
             Remaining
           </p>
           <p className="tabular-nums mt-1 text-xl font-extrabold text-[#09090B] sm:text-3xl">
             {remainingMinutes === 0 ? 'Done' : formatMinutesAsHoursMins(remainingMinutes)}
           </p>
-        </div>
-        <div className="ot-card p-4 sm:p-5">
-          <p className="text-[10px] font-bold tracking-[0.12em] text-[#09090B]/50 uppercase">
+        </SpotlightCard>
+        <SpotlightCard className="p-4 sm:p-5">
+          <p className="text-[10px] font-bold tracking-[0.12em] text-[#09090B]/55 uppercase">
             Target
           </p>
           <p className="tabular-nums mt-1 text-2xl font-extrabold text-[#C69214] sm:text-3xl">
             {CLEP_TARGET_HOURS}.00
             <span className="ml-1 text-xs font-semibold text-[#09090B]/45">hrs</span>
           </p>
-        </div>
+        </SpotlightCard>
       </div>
 
       {/* Personal Session Table & Mobile Cards */}

@@ -6,6 +6,7 @@ import { AuthGate } from './components/AuthGate';
 import { CalendarTab } from './components/CalendarTab';
 import { FeedTab } from './components/FeedTab';
 import { MyHoursTab } from './components/MyHoursTab';
+import { OfficialDtrModal } from './components/OfficialDtrModal';
 import { PhotoLightbox, type LightboxImage } from './components/PhotoLightbox';
 import { StudentHeader } from './components/StudentHeader';
 import {
@@ -13,6 +14,12 @@ import {
   fetchStudentPortalData,
   movePlannedShiftStage,
 } from './lib/api';
+import {
+  dateToManilaTimeParts,
+  formatTimeParts,
+  getManilaTodayIso,
+  timePartsToMinutes,
+} from './lib/time';
 import type {
   FeedPostItem,
   PlannedShift,
@@ -23,6 +30,7 @@ import type {
 } from './types';
 
 const SESSION_STORAGE_KEY = 'clep_volunteer_student_session_v2';
+const DUTY_START_STORAGE_KEY = 'duty_start_iso';
 
 function isAdminMonitorRoute(): boolean {
   if (typeof window === 'undefined') return false;
@@ -62,13 +70,37 @@ function writeStoredStudent(student: StudentProfile | null): void {
   }
 }
 
-export default function App() {
-  // Exclusive unlisted route for PLS CLEP monitoring — zero links/hints in student UI
-  if (isAdminMonitorRoute()) {
-    return <AdminMonitorPortal />;
+function readDutyStartIso(): string | null {
+  try {
+    const raw = window.localStorage.getItem(DUTY_START_STORAGE_KEY);
+    if (!raw) return null;
+    const ms = new Date(raw).getTime();
+    return Number.isNaN(ms) ? null : raw;
+  } catch {
+    return null;
   }
+}
 
-  return <StudentWorkspace />;
+function writeDutyStartIso(iso: string | null): void {
+  try {
+    if (!iso) {
+      window.localStorage.removeItem(DUTY_START_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(DUTY_START_STORAGE_KEY, iso);
+    }
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+export default function App() {
+  return (
+    <>
+      {/* Global Full-Screen Video Background mounted once across the entire website */}
+      <AmbientBackdrop />
+      {isAdminMonitorRoute() ? <AdminMonitorPortal /> : <StudentWorkspace />}
+    </>
+  );
 }
 
 function StudentWorkspace() {
@@ -81,6 +113,8 @@ function StudentWorkspace() {
   const [activeTab, setActiveTab] = useState<StudentTab>('feed');
   const [highlightedPostId] = useState<string | null>(() => readSharedPostId());
   const [shiftPrefill, setShiftPrefill] = useState<PrefillShiftPayload | null>(null);
+  const [dutyStartIso, setDutyStartIso] = useState<string | null>(() => readDutyStartIso());
+  const [dtrOpen, setDtrOpen] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -139,7 +173,44 @@ function StudentWorkspace() {
     setStudent(null);
     setPortalData(null);
     setShiftPrefill(null);
+    setDtrOpen(false);
     setActiveTab('feed');
+  };
+
+  const handleStartDuty = () => {
+    const nowIso = new Date().toISOString();
+    writeDutyStartIso(nowIso);
+    setDutyStartIso(nowIso);
+    showToast('Duty Timer started — live ON DUTY clock is now running.');
+  };
+
+  const handleEndDutyAndLog = () => {
+    const startDate = dutyStartIso ? new Date(dutyStartIso) : new Date();
+    const endDate = new Date();
+    const startParts = dateToManilaTimeParts(startDate);
+    let endParts = dateToManilaTimeParts(endDate);
+
+    // Guarantee at least 1 minute rendered if student ends duty within the same minute
+    if (timePartsToMinutes(endParts) <= timePartsToMinutes(startParts)) {
+      const adjustedEnd = new Date(startDate.getTime() + 60_000);
+      endParts = dateToManilaTimeParts(adjustedEnd);
+    }
+
+    writeDutyStartIso(null);
+    setDutyStartIso(null);
+
+    setShiftPrefill({
+      date: getManilaTodayIso(startDate),
+      timeIn: formatTimeParts(startParts),
+      timeOut: formatTimeParts(endParts),
+      placeName: '',
+      placeAddress: '',
+      activity: '',
+    });
+    setActiveTab('feed');
+    showToast(
+      `Duty ended (${formatTimeParts(startParts)} – ${formatTimeParts(endParts)}). Complete your activity post below!`,
+    );
   };
 
   const handleLogCreated = async (created: FeedPostItem, completedShiftId?: string) => {
@@ -222,7 +293,6 @@ function StudentWorkspace() {
   if (loadingPortal && !portalData) {
     return (
       <main className="relative flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center text-[#FAF9F6]">
-        <AmbientBackdrop mode="fixed" />
         <Loader2 className="h-8 w-8 animate-spin text-[#C69214]" />
         <p className="text-sm font-bold">Loading Philippine Law School CLEP Feed…</p>
       </main>
@@ -235,13 +305,17 @@ function StudentWorkspace() {
   const feedPosts = portalData?.feed_posts ?? [];
   const totalMinutes = portalData?.total_minutes ?? 0;
   const totalHours = portalData?.total_hours ?? 0;
+  const programImpact = portalData?.program_impact;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-24 md:pb-12">
+    <div className="min-h-screen bg-transparent pb-24 md:pb-12">
       <StudentHeader
         student={activeStudent}
         totalHours={totalHours}
         activeTab={activeTab}
+        dutyStartIso={dutyStartIso}
+        onStartDuty={handleStartDuty}
+        onEndDutyAndLog={handleEndDutyAndLog}
         onChangeTab={(tab) => {
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -251,9 +325,9 @@ function StudentWorkspace() {
         onSignOut={handleSignOut}
       />
 
-      <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+      <main className="no-print mx-auto max-w-5xl px-4 pt-6 sm:px-6">
         {syncError && (
-          <div className="mb-5 flex items-center gap-2 rounded-2xl border border-[#C69214] bg-[#09090B] px-4 py-3 text-xs font-semibold text-[#FAF9F6]">
+          <div className="mb-5 flex items-center gap-2 rounded-2xl border border-[#C69214] bg-[#09090B]/90 px-4 py-3 text-xs font-semibold text-[#FAF9F6] backdrop-blur-md">
             <AlertCircle className="h-4 w-4 shrink-0 text-[#C69214]" />
             <span>{syncError}</span>
           </div>
@@ -266,9 +340,11 @@ function StudentWorkspace() {
             totalHours={totalHours}
             ownLogCount={ownLogs.length}
             feed={feedPosts}
+            programImpact={programImpact}
             highlightedPostId={highlightedPostId}
             prefill={shiftPrefill}
             onClearPrefill={() => setShiftPrefill(null)}
+            onOpenDtr={() => setDtrOpen(true)}
             onFeedChange={handleFeedChange}
             onLogCreated={(created, shiftId) => void handleLogCreated(created, shiftId)}
             onCompletionProofSaved={handleCompletionProofSaved}
@@ -283,6 +359,7 @@ function StudentWorkspace() {
             logs={ownLogs}
             totalMinutes={totalMinutes}
             totalHours={totalHours}
+            onOpenDtr={() => setDtrOpen(true)}
             onJumpToComposer={() => {
               setShiftPrefill({
                 date: '',
@@ -310,13 +387,23 @@ function StudentWorkspace() {
           />
         )}
 
-        <footer className="mt-14 border-t border-[#09090B]/10 pt-5 text-center text-xs text-[#09090B]/45 sm:flex sm:items-center sm:justify-between sm:text-left">
+        <footer className="mt-14 border-t border-[#FAF9F6]/15 pt-5 text-center text-xs text-[#FAF9F6]/65 sm:flex sm:items-center sm:justify-between sm:text-left">
           <p>
-            Philippine Law School (PLS) × IBP National Center for Legal Aid · CLEP 60-Hour Ledger
+            Philippine Law School (PLS) CLEP · IBP Lawyer of the Day Initiative (LODI) — 60-Hour
+            Ledger
           </p>
           <p className="tabular-nums mt-1 sm:mt-0">Asia/Manila (UTC+08:00)</p>
         </footer>
       </main>
+
+      <OfficialDtrModal
+        open={dtrOpen}
+        student={activeStudent}
+        logs={ownLogs}
+        totalMinutes={totalMinutes}
+        totalHours={totalHours}
+        onClose={() => setDtrOpen(false)}
+      />
 
       <PhotoLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
 
@@ -324,7 +411,7 @@ function StudentWorkspace() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-full border border-[#C69214]/50 bg-[#09090B] px-4 py-2.5 text-xs font-bold text-[#FAF9F6] shadow-2xl md:right-5 md:bottom-5"
+          className="no-print fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-full border border-[#C69214]/60 bg-[#09090B]/95 px-4 py-2.5 text-xs font-bold text-[#FAF9F6] shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C69214]" />
           <span>{toast}</span>

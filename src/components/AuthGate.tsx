@@ -16,7 +16,6 @@ import {
 import { checkApiHealth, loginStudent, signupStudent } from '../lib/api';
 import { captureClientTelemetry } from '../lib/telemetry';
 import type { StudentProfile } from '../types';
-import { AmbientBackdrop } from './AmbientBackdrop';
 import { IbpShowcaseStrip } from './IbpShowcaseStrip';
 
 interface AuthGateProps {
@@ -78,9 +77,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden px-4 py-8 sm:py-14">
-      <AmbientBackdrop mode="fixed" />
-
+    <div className="relative min-h-screen overflow-x-hidden bg-transparent px-4 py-8 sm:py-14">
       <div className="mx-auto max-w-6xl space-y-10">
         {/* Top Minimalist OneText-Style Brand Bar */}
         <header className="flex items-center justify-between gap-4 text-[#FAF9F6]">
@@ -93,7 +90,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                 Philippine Law School (PLS)
               </p>
               <p className="text-[10px] font-bold tracking-[0.14em] text-[#C69214] uppercase">
-                Clinical Legal Education Program
+                CLEP · IBP Lawyer of the Day Initiative (LODI)
               </p>
             </div>
           </div>
